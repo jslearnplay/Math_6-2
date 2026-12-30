@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>六下資優數學進階學習寶典（南一版全 6 單元）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FDFBF7',
+            ink: '#1E293B',
+            indigoMain: '#4F46E5',
+            warmAmber: '#F59E0B',
+            emeraldOk: '#10B981',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', 'Inter', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 溫暖手帳紙張質感與點陣底紋 */
+    body {
+      background-color: #FDFBF7;
+      color: #1E293B;
+      background-image: radial-gradient(#E2E8F0 0.75px, transparent 0.75px);
+      background-size: 20px 20px;
+    }
+    /* 自訂垂直分數排版（不依賴外部 MathJax） */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.05;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px 4px;
+    }
+    .frac .den {
+      padding: 1px 4px 0 4px;
+    }
+    .mixed {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-weight: 600;
+    }
+    /* 平滑切換動畫 */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* 側邊欄自訂捲軸 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row font-sans antialiased">
+
+  <!-- 手機／平板版頂部導覽列 -->
+  <header class="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+    <button id="mobileMenuBtn" type="button" class="p-2 rounded-xl bg-indigo-50 text-indigoMain hover:bg-indigo-100 transition" aria-label="開啟選單">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+    <div class="font-bold text-slate-800 text-base truncate px-2">🧭 六下資優數學寶典</div>
+    <div id="mobileProgressBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">0/36</div>
+  </header>
+
+  <!-- 手機版遮罩 -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden md:hidden backdrop-blur-sm"></div>
+
+  <!-- 左側固定（288px）／抽屜式單元導覽列 -->
+  <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shadow-lg md:shadow-none">
+    <div class="p-5 border-b border-slate-100 bg-gradient-to-br from-indigo-50/70 to-amber-50/50">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="inline-block text-xs font-bold tracking-wider text-indigoMain bg-indigo-100 px-2.5 py-0.5 rounded-full mb-1">南一版 ‧ 全 6 單元</span>
+          <h1 class="text-lg font-extrabold text-slate-800 leading-tight">六下資優數學寶典</h1>
+        </div>
+        <button id="closeSidebarBtn" type="button" class="md:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/60" aria-label="關閉選單">✕</button>
+      </div>
+      <!-- 側邊欄迷你進度條 -->
+      <div class="mt-3">
+        <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+          <span>探險總進度</span>
+          <span id="sidebarProgressText" class="text-indigoMain">0 / 36 題 (0%)</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="sidebarProgressBar" class="h-full bg-emeraldOk transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 導覽清單 -->
+    <nav id="navList" class="flex-1 overflow-y-auto p-3 space-y-1.5"></nav>
+
+    <div class="p-3 border-t border-slate-100 text-center text-xs text-slate-400">
+      進度自動儲存於本機瀏覽器
+    </div>
+  </aside>
+
+  <!-- 右側主內容區 -->
+  <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto w-full"></main>
+
+  <!-- 自訂重設進度確認彈窗（絕不使用 confirm()） -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 fade-in">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mb-4">⚠️</div>
+      <h3 class="text-lg font-bold text-slate-800 mb-2">確定要重設所有學習進度嗎？</h3>
+      <p class="text-sm text-slate-600 mb-6">這將會清除目前已標記學會的挑戰題紀錄（共 36 題），且無法復原。</p>
+      <div class="flex justify-end gap-3">
+        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">取消</button>
+        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">確定重設</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右下角輕量提示吐司訊息 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-800 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. 數學排版與數論輔助工具
+      // ==========================================
+      function F(n, d, w) {
+        const frac = '<span class="frac"><span class="num">' + n + '</span><span class="den">' + d + '</span></span>';
+        return (w !== undefined && w !== '') ? '<span class="mixed">' + w + frac + '</span>' : frac;
+      }
+
+      function gcd(a, b) {
+        a = Math.abs(Math.round(a));
+        b = Math.abs(Math.round(b));
+        while (b !== 0) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      function safeNum(val, fallback, minVal, maxVal) {
+        let n = parseFloat(val);
+        if (!Number.isFinite(n)) n = fallback;
+        if (minVal !== undefined && n < minVal) n = minVal;
+        if (maxVal !== undefined && n > maxVal) n = maxVal;
+        return n;
+      }
+
+      function safeInt(val, fallback, minVal, maxVal) {
+        return Math.round(safeNum(val, fallback, minVal, maxVal));
+      }
+
+      // ==========================================
+      // 2. 內嵌 SVG 視覺圖解庫（全 6 單元 18 張精確圖解）
+      // ==========================================
+      const SVGS = {
+        // --- 單元 1：四則混合運算 ---
+        u1_s1: `<svg viewBox="0 0 560 135" class="w-full max-w-lg mx-auto">
+          <rect x="18" y="16" width="212" height="44" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+          <text x="124" y="43" text-anchor="middle" font-size="13.5" font-weight="700" fill="#4F46E5">3.75 × 6.4 ＋ 3.75 × 3.6</text>
+          <text x="253" y="43" text-anchor="middle" font-size="18" font-weight="800" fill="#F59E0B">→</text>
+          <rect x="276" y="16" width="266" height="44" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+          <text x="409" y="43" text-anchor="middle" font-size="14" font-weight="800" fill="#047857">3.75 × (6.4 ＋ 3.6) ＝ 37.5</text>
+          <rect x="18" y="76" width="524" height="44" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+          <text x="280" y="103" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B45309">雙胞胎現身：3又3/4 ＝ 3.75、6又2/5 ＝ 6.4，提出公因數後括號湊成整數 10！</text>
+        </svg>`,
+        u1_s2: `<svg viewBox="0 0 560 120" class="w-full max-w-lg mx-auto">
+          <rect x="18" y="16" width="524" height="88" rx="12" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+          <text x="280" y="46" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1E293B">(1 − <tspan fill="#94A3B8" text-decoration="line-through">1/2</tspan>) ＋ (<tspan fill="#94A3B8" text-decoration="line-through">1/2</tspan> − <tspan fill="#94A3B8" text-decoration="line-through">1/3</tspan>) ＋ … ＋ (<tspan fill="#94A3B8" text-decoration="line-through">1/19</tspan> − 1/20)</text>
+          <line x1="60" y1="62" x2="500" y2="62" stroke="#CBD5E1" stroke-dasharray="4,3"/>
+          <text x="280" y="88" text-anchor="middle" font-size="14.5" font-weight="800" fill="#10B981">母積子差骨牌對消 → 只留頭尾：1 − 1/20 ＝ 19/20</text>
+        </svg>`,
+        u1_s3: `<svg viewBox="0 0 560 140" class="w-full max-w-lg mx-auto">
+          <rect x="20" y="14" width="245" height="46" rx="10" fill="#DBEAFE" stroke="#4F46E5" stroke-width="1.8"/>
+          <text x="142" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A5F">設 A ＝ 1/2 ＋ 1/3 ＋ 1/4</text>
+          <rect x="295" y="14" width="245" height="46" rx="10" fill="#CCFBF1" stroke="#10B981" stroke-width="1.8"/>
+          <text x="417" y="42" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">設 B ＝ A ＋ 1/5</text>
+          <rect x="20" y="74" width="520" height="52" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+          <text x="280" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">(1＋A)×B − (1＋B)×A ＝ B ＋ <tspan fill="#94A3B8" text-decoration="line-through">AB</tspan> − A − <tspan fill="#94A3B8" text-decoration="line-through">AB</tspan></text>
+          <text x="280" y="117" text-anchor="middle" font-size="14" font-weight="800" fill="#D97706">＝ B − A ＝ 1/5（完全免通分！）</text>
+        </svg>`,
+
+        // --- 單元 2：柱體的體積和表面積 ---
+        u2_s1: `<svg viewBox="0 0 560 165" class="w-full max-w-lg mx-auto">
+          <defs>
+            <clipPath id="pitClipU2">
+              <polygon points="115,30 155,44 115,58 75,44"/>
+            </clipPath>
+          </defs>
+          <!-- 外正方體 -->
+          <polygon points="115,16 205,44 115,72 25,44" fill="#DBEAFE" stroke="#1E293B" stroke-width="2"/>
+          <polygon points="25,44 115,72 115,146 25,118" fill="#BFDBFE" stroke="#1E293B" stroke-width="2"/>
+          <polygon points="115,72 205,44 205,118 115,146" fill="#E0E7FF" stroke="#1E293B" stroke-width="2"/>
+          <!-- 中央向下凹陷坑洞（使用 clipPath 確保精準向內凹陷） -->
+          <g clip-path="url(#pitClipU2)">
+            <polygon points="75,44 115,30 115,50 75,64" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+            <polygon points="115,30 155,44 155,64 115,50" fill="#FDBA74" stroke="#B45309" stroke-width="1.5"/>
+            <polygon points="115,48 145,58 115,68 85,58" fill="#99F6E4" stroke="#0F766E" stroke-width="1.5"/>
+          </g>
+          <polygon points="115,30 155,44 115,58 75,44" fill="none" stroke="#1E293B" stroke-width="2"/>
+          <line x1="115" y1="30" x2="115" y2="48" stroke="#B45309" stroke-width="1.5"/>
+          <text x="115" y="161" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E293B">頂面正中央向下挖 4cm 坑洞</text>
+
+          <text x="238" y="90" text-anchor="middle" font-size="22" font-weight="800" fill="#10B981">→</text>
+
+          <!-- 右側面積結算 -->
+          <rect x="268" y="18" width="274" height="36" rx="8" fill="#DBEAFE" stroke="#4F46E5" stroke-width="1.8"/>
+          <text x="405" y="41" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A5F">原表面積：10 × 10 × 6 ＝ 600 cm²</text>
+          <rect x="268" y="64" width="132" height="38" rx="8" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.8"/>
+          <text x="334" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">坑底補洞口 (±0)</text>
+          <rect x="410" y="64" width="132" height="38" rx="8" fill="#FFEDD5" stroke="#C2410C" stroke-width="1.8"/>
+          <text x="476" y="88" text-anchor="middle" font-size="12" font-weight="700" fill="#C2410C">4 側內壁 +64 cm²</text>
+          <rect x="268" y="112" width="274" height="34" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/>
+          <text x="405" y="134" text-anchor="middle" font-size="13.5" font-weight="800" fill="#047857">總表面積 ＝ 600 ＋ 64 ＝ 664 cm²</text>
+        </svg>`,
+        u2_s2: `<svg viewBox="0 0 560 158" class="w-full max-w-lg mx-auto">
+          <!-- 左：原斜切圓柱（左6、右10，斜面往右上） -->
+          <polygon points="35,62 145,32 145,112 35,112" fill="#DBEAFE" stroke="#1E293B" stroke-width="2"/>
+          <polygon points="35,62 145,32 145,62" fill="#93C5FD" stroke="#1E293B" stroke-width="1.5"/>
+          <text x="24" y="92" text-anchor="end" font-size="12.5" font-weight="700" fill="#1E293B">6</text>
+          <text x="154" y="76" text-anchor="start" font-size="12.5" font-weight="700" fill="#1E293B">10</text>
+          <text x="90" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A5F">原斜切圓柱 (V)</text>
+
+          <text x="182" y="78" text-anchor="middle" font-size="22" font-weight="800" fill="#0F766E">＋</text>
+
+          <!-- 中：倒扣拼接（左10、右6，底斜面往右上） -->
+          <polygon points="215,32 325,32 325,82 215,112" fill="#CCFBF1" stroke="#0F766E" stroke-width="2"/>
+          <polygon points="215,82 325,82 215,112" fill="#5EEAD4" stroke="#0F766E" stroke-width="1.5"/>
+          <text x="206" y="76" text-anchor="end" font-size="12.5" font-weight="700" fill="#0F766E">10</text>
+          <text x="334" y="62" text-anchor="start" font-size="12.5" font-weight="700" fill="#0F766E">6</text>
+          <text x="270" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">倒扣拼接 (V)</text>
+
+          <text x="362" y="78" text-anchor="middle" font-size="22" font-weight="800" fill="#C2410C">＝</text>
+
+          <!-- 右：拼合完整圓柱（右側標總高 16，中央標 完整圓柱 (2V)） -->
+          <polygon points="395,22 505,22 505,58 395,88" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+          <polygon points="395,88 505,58 505,118 395,118" fill="#DBEAFE" stroke="#1E293B" stroke-width="1.5"/>
+          <rect x="395" y="22" width="110" height="96" fill="none" stroke="#C2410C" stroke-width="2.2"/>
+          <line x1="395" y1="88" x2="505" y2="58" stroke="#C2410C" stroke-width="1.8" stroke-dasharray="4,3"/>
+          <rect x="403" y="56" width="94" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.94" stroke="#C2410C" stroke-width="1.2"/>
+          <text x="450" y="74" text-anchor="middle" font-size="11.5" font-weight="800" fill="#C2410C">完整圓柱 (2V)</text>
+          <text x="515" y="75" text-anchor="start" font-size="13.5" font-weight="800" fill="#C2410C">16</text>
+          <text x="450" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#C2410C">V = 2V ÷ 2 = 628 cm³</text>
+        </svg>`,
+        u2_s3: `<svg viewBox="0 0 560 148" class="w-full max-w-lg mx-auto">
+          <ellipse cx="90" cy="34" rx="42" ry="12" fill="#E0E7FF" stroke="#4F46E5" stroke-width="2"/>
+          <path d="M48,34 V114 A42,12 0 0,0 132,114 V34" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2"/>
+          <ellipse cx="90" cy="114" rx="42" ry="12" fill="none" stroke="#4F46E5" stroke-width="1.5" stroke-dasharray="4,3"/>
+          <path d="M48,114 Q115,82 132,68 Q115,50 48,34" fill="none" stroke="#F59E0B" stroke-width="2.8"/>
+          <circle cx="48" cy="114" r="4.5" fill="#10B981"/><text x="36" y="118" font-size="12" font-weight="700" fill="#10B981">A</text>
+          <circle cx="48" cy="34" r="4.5" fill="#C2410C"/><text x="36" y="38" font-size="12" font-weight="700" fill="#C2410C">B</text>
+          <text x="90" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">空間曲線繞一圈</text>
+
+          <text x="175" y="78" text-anchor="middle" font-size="18" font-weight="800" fill="#F59E0B">展開 →</text>
+
+          <rect x="225" y="34" width="240" height="80" fill="#F8FAFC" stroke="#1E293B" stroke-width="2"/>
+          <line x1="225" y1="114" x2="465" y2="34" stroke="#10B981" stroke-width="3.2"/>
+          <circle cx="225" cy="114" r="5" fill="#10B981"/><text x="214" y="128" font-size="12" font-weight="700" fill="#10B981">A</text>
+          <circle cx="465" cy="34" r="5" fill="#C2410C"/><text x="472" y="38" font-size="12" font-weight="700" fill="#C2410C">B</text>
+          <text x="345" y="132" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4F46E5">底面圓周長 ＝ 12 cm</text>
+          <text x="476" y="80" font-size="12.5" font-weight="700" fill="#4F46E5">高 5 cm</text>
+          <text x="335" y="64" text-anchor="middle" font-size="13" font-weight="800" fill="#047857" transform="rotate(-18 335 64)">最短直線 ＝ 13 cm (5:12:13)</text>
+        </svg>`,
+
+        // --- 單元 3：基準量和比較量 ---
+        u3_s1: `<svg viewBox="0 0 560 140" class="w-full max-w-lg mx-auto">
+          <text x="280" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">全書為單位 1：第一天看 1/4，第二天看「剩下的 2/5」</text>
+          <rect x="35" y="36" width="122" height="36" fill="#E2E8F0" stroke="#475569" stroke-width="1.8"/>
+          <text x="96" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">第一天 (1/4)</text>
+          <rect x="157" y="36" width="147" height="36" fill="#DBEAFE" stroke="#4F46E5" stroke-width="1.8"/>
+          <text x="230" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">第二天 (3/4 × 2/5)</text>
+          <rect x="304" y="36" width="221" height="36" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+          <text x="414" y="59" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B45309">最後剩 54 頁 ＝ 3/4 × 3/5 ＝ 9/20</text>
+          <rect x="75" y="90" width="410" height="36" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.8"/>
+          <text x="280" y="113" text-anchor="middle" font-size="13.5" font-weight="800" fill="#047857">量率對應：全書 ＝ 54 ÷ (9/20) ＝ 120 頁</text>
+        </svg>`,
+        u3_s2: `<svg viewBox="0 0 560 142" class="w-full max-w-lg mx-auto">
+          <text x="25" y="34" font-size="12.5" font-weight="700" fill="#0F766E">女生(不變量=1)</text>
+          <rect x="145" y="16" width="360" height="28" rx="6" fill="#CCFBF1" stroke="#10B981" stroke-width="2"/>
+          <text x="325" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">12 份（單位 1，全程不變）</text>
+
+          <text x="25" y="76" font-size="12.5" font-weight="700" fill="#4F46E5">原來男生(3/4)</text>
+          <rect x="145" y="58" width="270" height="28" rx="6" fill="#DBEAFE" stroke="#4F46E5" stroke-width="2"/>
+          <text x="280" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A5F">9/12</text>
+
+          <text x="25" y="118" font-size="12.5" font-weight="700" fill="#D97706">後來男生(5/6)</text>
+          <rect x="145" y="100" width="270" height="28" rx="6" fill="#DBEAFE" stroke="#4F46E5" stroke-width="1.8"/>
+          <rect x="415" y="100" width="30" height="28" rx="4" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+          <text x="280" y="119" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A5F">9/12</text>
+          <text x="455" y="119" font-size="12" font-weight="800" fill="#D97706">+1/12 ＝ 3 人</text>
+        </svg>`,
+        u3_s3: `<svg viewBox="0 0 560 135" class="w-full max-w-lg mx-auto">
+          <line x1="40" y1="68" x2="520" y2="68" stroke="#1E293B" stroke-width="2.5"/>
+          <line x1="250" y1="42" x2="250" y2="94" stroke="#475569" stroke-width="2.5" stroke-dasharray="4,3"/>
+          <text x="250" y="34" text-anchor="middle" font-size="12.5" font-weight="800" fill="#334155">成本 (1320元)</text>
+          <circle cx="155" cy="68" r="6" fill="#E11D48"/>
+          <text x="155" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#E11D48">七折 (賠60元)</text>
+          <circle cx="415" cy="68" r="6" fill="#10B981"/>
+          <text x="415" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">八折 (賺120元)</text>
+          <path d="M155,58 Q285,18 415,58" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+          <text x="285" y="122" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">售價差 120＋60＝180 元 對應 0.8−0.7＝0.1 → 定價 ＝ 1800 元</text>
+        </svg>`,
+
+        // --- 單元 4：放大圖、縮圖和比例尺 ---
+        u4_s1: `<svg viewBox="0 0 560 145" class="w-full max-w-lg mx-auto">
+          <rect x="28" y="36" width="54" height="36" fill="#DBEAFE" stroke="#4F46E5" stroke-width="2"/>
+          <text x="55" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4F46E5">3×2 cm</text>
+          <text x="55" y="92" text-anchor="middle" font-size="11" fill="#475569">地圖上 (6 cm²)</text>
+
+          <text x="135" y="60" text-anchor="middle" font-size="13" font-weight="800" fill="#F59E0B">× 20000 →</text>
+          <text x="135" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">(1cm＝200m)</text>
+
+          <rect x="195" y="16" width="144" height="96" fill="#CCFBF1" stroke="#10B981" stroke-width="2"/>
+          <text x="267" y="58" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">600m × 400m</text>
+          <text x="267" y="80" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0F766E">＝ 240,000 m²</text>
+          <text x="267" y="100" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">＝ 24 公頃</text>
+
+          <rect x="362" y="18" width="180" height="106" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+          <text x="452" y="42" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B45309">維度縮放鐵律</text>
+          <text x="452" y="64" text-anchor="middle" font-size="11.5" fill="#78350F">• 角度：永遠不變</text>
+          <text x="452" y="82" text-anchor="middle" font-size="11.5" fill="#78350F">• 長度：放大 k 倍</text>
+          <text x="452" y="100" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C2410C">• 面積：放大 k² 倍</text>
+          <text x="452" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#C2410C">• 體積：放大 k³ 倍</text>
+        </svg>`,
+        u4_s2: `<svg viewBox="0 0 560 125" class="w-full max-w-lg mx-auto">
+          <rect x="18" y="20" width="150" height="62" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.8"/>
+          <text x="93" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">比例尺 1:250000</text>
+          <text x="93" y="68" text-anchor="middle" font-size="12" font-weight="800" fill="#D97706">去 5 個 0 → 2.5 km</text>
+          <text x="188" y="56" text-anchor="middle" font-size="18" font-weight="800" fill="#94A3B8">→</text>
+          <rect x="208" y="20" width="144" height="62" rx="10" fill="#CCFBF1" stroke="#10B981" stroke-width="1.8"/>
+          <text x="280" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">圖上 12 cm</text>
+          <text x="280" y="68" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F766E">12×2.5 ＝ 30 km</text>
+          <text x="372" y="56" text-anchor="middle" font-size="18" font-weight="800" fill="#94A3B8">→</text>
+          <rect x="392" y="20" width="150" height="62" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.8"/>
+          <text x="467" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#B45309">時速 60 km/h</text>
+          <text x="467" y="68" text-anchor="middle" font-size="12.5" font-weight="800" fill="#C2410C">30÷60 ＝ 30 分鐘</text>
+          <text x="280" y="110" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">口訣：公分轉公尺「去 2 個 0」、公分轉公里「去 5 個 0」！</text>
+        </svg>`,
+        u4_s3: `<svg viewBox="0 0 560 155" class="w-full max-w-lg mx-auto">
+          <line x1="25" y1="128" x2="535" y2="128" stroke="#1E293B" stroke-width="2.5"/>
+          <line x1="85" y1="78" x2="85" y2="128" stroke="#4F46E5" stroke-width="4"/>
+          <line x1="85" y1="78" x2="120" y2="128" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4,3"/>
+          <text x="74" y="108" text-anchor="end" font-size="11.5" font-weight="700" fill="#4F46E5">150cm</text>
+          <text x="103" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">影 100cm</text>
+
+          <line x1="255" y1="28" x2="255" y2="128" stroke="#10B981" stroke-width="6"/>
+          <circle cx="255" cy="36" r="22" fill="#A7F3D0" stroke="#10B981" stroke-width="2"/>
+          <line x1="255" y1="28" x2="325" y2="128" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4,3"/>
+          <text x="225" y="88" text-anchor="end" font-size="12.5" font-weight="800" fill="#047857">樹高 ?</text>
+          <text x="290" y="144" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">影長 6 m</text>
+
+          <rect x="355" y="26" width="185" height="90" rx="10" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+          <text x="447" y="50" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4F46E5">平行陽光 → 相似三角形</text>
+          <text x="447" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">高 ÷ 影 ＝ 150 ÷ 100 ＝ 1.5</text>
+          <text x="447" y="102" text-anchor="middle" font-size="13.5" font-weight="800" fill="#10B981">樹高 ＝ 6 × 1.5 ＝ 9 m</text>
+        </svg>`,
+
+        // --- 單元 5：怎樣解題（箭頭皆使用明確 polygon，不依賴 marker） ---
+        u5_s1: `<svg viewBox="0 0 560 138" class="w-full max-w-lg mx-auto">
+          <text x="280" y="20" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">倒扣分陷阱：把 1 題「對 (+4)」換成「錯 (−2)」，一來一回差 6 分！</text>
+          <line x1="55" y1="74" x2="505" y2="74" stroke="#1E293B" stroke-width="2.5"/>
+          <line x1="240" y1="54" x2="240" y2="94" stroke="#64748B" stroke-width="2" stroke-dasharray="4,3"/>
+          <circle cx="155" cy="74" r="6" fill="#E11D48"/>
+          <circle cx="410" cy="74" r="6" fill="#10B981"/>
+          <text x="155" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#E11D48">答錯 (−2 分)</text>
+          <text x="240" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">0 分</text>
+          <text x="410" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">答對 (+4 分)</text>
+          <path d="M155,62 Q282,26 410,62" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+          <text x="282" y="42" text-anchor="middle" font-size="13" font-weight="800" fill="#B45309">單題總差量 ＝ 4 ＋ 2 ＝ 6 分</text>
+          <text x="280" y="129" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4F46E5">假設全對 100 分，多出 36 分 → 答錯 36÷6＝6 題，答對 19 題</text>
+        </svg>`,
+        u5_s2: `<svg viewBox="0 0 560 152" class="w-full max-w-lg mx-auto">
+          <!-- 左：背向相遇 -->
+          <circle cx="135" cy="76" r="46" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.5"/>
+          <circle cx="135" cy="30" r="5" fill="#F59E0B"/>
+          <!-- 左箭頭（逆時針） -->
+          <path d="M122,32 A46,46 0 0,0 96,56" fill="none" stroke="#4F46E5" stroke-width="3"/>
+          <polygon points="93,61 92,50 102,55" fill="#4F46E5"/>
+          <!-- 右箭頭（順時針） -->
+          <path d="M148,32 A46,46 0 0,1 174,56" fill="none" stroke="#10B981" stroke-width="3"/>
+          <polygon points="177,61 168,55 178,50" fill="#10B981"/>
+          <text x="135" y="72" text-anchor="middle" font-size="12" font-weight="800" fill="#4F46E5">背向相遇</text>
+          <text x="135" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">合跑 1 圈 (速率和)</text>
+          <text x="135" y="142" text-anchor="middle" font-size="12.5" font-weight="800" fill="#4F46E5">400 ÷ (6＋4) ＝ 40 秒</text>
+
+          <line x1="280" y1="16" x2="280" y2="140" stroke="#CBD5E1" stroke-dasharray="4,3"/>
+
+          <!-- 右：同向追上 -->
+          <circle cx="425" cy="76" r="46" fill="#ECFDF5" stroke="#10B981" stroke-width="2.5"/>
+          <circle cx="425" cy="30" r="5" fill="#F59E0B"/>
+          <!-- 乙（內側慢） -->
+          <path d="M438,32 A46,46 0 0,1 464,56" fill="none" stroke="#10B981" stroke-width="3"/>
+          <polygon points="467,61 458,55 468,50" fill="#10B981"/>
+          <!-- 甲（外側快） -->
+          <path d="M438,22 A56,56 0 0,1 478,70" fill="none" stroke="#4F46E5" stroke-width="2.6" stroke-dasharray="4,2"/>
+          <polygon points="479,76 472,66 483,66" fill="#4F46E5"/>
+          <text x="425" y="72" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">同向追上</text>
+          <text x="425" y="90" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">多跑 1 圈 (速率差)</text>
+          <text x="425" y="142" text-anchor="middle" font-size="12.5" font-weight="800" fill="#047857">400 ÷ (6−4) ＝ 200 秒</text>
+        </svg>`,
+        u5_s3: `<svg viewBox="0 0 560 135" class="w-full max-w-lg mx-auto">
+          <text x="280" y="20" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B45309">年齡差 ＝ 42 − 10 ＝ 32 歲（不管過幾年都永遠不變！）</text>
+          <text x="35" y="54" font-size="12.5" font-weight="700" fill="#4F46E5">當時兒子</text>
+          <rect x="110" y="36" width="120" height="26" rx="6" fill="#DBEAFE" stroke="#4F46E5" stroke-width="2"/>
+          <text x="170" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A5F">1 份 (16歲)</text>
+
+          <text x="35" y="94" font-size="12.5" font-weight="700" fill="#047857">當時爸爸</text>
+          <rect x="110" y="76" width="120" height="26" rx="6" fill="#CCFBF1" stroke="#10B981" stroke-width="2"/>
+          <rect x="230" y="76" width="240" height="26" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+          <text x="170" y="94" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">1 份</text>
+          <text x="350" y="94" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B45309">多 2 份 ＝ 年齡差 32 歲</text>
+
+          <text x="280" y="126" text-anchor="middle" font-size="13" font-weight="800" fill="#4F46E5">1 份 ＝ 32 ÷ 2 ＝ 16 歲 → 經過 16 − 10 ＝ 6 年後</text>
+        </svg>`,
+
+        // --- 單元 6：圓形圖 ---
+        u6_s1: `<svg viewBox="0 0 560 148" class="w-full max-w-lg mx-auto">
+          <circle cx="115" cy="74" r="54" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+          <path d="M115,74 L115,20 A54,54 0 0,1 169,74 Z" fill="#DBEAFE" stroke="#4F46E5" stroke-width="2"/>
+          <path d="M115,74 L169,74 A54,54 0 0,1 146.7,117.7 Z" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+          <text x="142" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">90°</text>
+          <text x="145" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#B45309">54°</text>
+          <text x="115" y="143" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">全圓 ＝ 100% ＝ 360°</text>
+
+          <rect x="210" y="20" width="330" height="106" rx="12" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.5"/>
+          <text x="375" y="46" text-anchor="middle" font-size="13.5" font-weight="800" fill="#4F46E5">黃金換算常數：1% ＝ 3.6°</text>
+          <text x="375" y="74" text-anchor="middle" font-size="12.5" font-weight="700" fill="#B45309">機器人社：54° ÷ 3.6° ＝ 15%</text>
+          <text x="375" y="100" text-anchor="middle" font-size="12.5" font-weight="700" fill="#047857">美術社：25 × 3.6° ＝ 90°（1/4 圓）</text>
+        </svg>`,
+        u6_s2: `<svg viewBox="0 0 560 135" class="w-full max-w-lg mx-auto">
+          <text x="25" y="38" font-size="12.5" font-weight="700" fill="#4F46E5">買書 (35%)</text>
+          <rect x="115" y="20" width="210" height="28" rx="6" fill="#DBEAFE" stroke="#4F46E5" stroke-width="1.8"/>
+          <rect x="325" y="20" width="157" height="28" rx="6" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+          <text x="220" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A5F">20%</text>
+          <text x="403" y="39" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">多 15% ＝ 180 元</text>
+
+          <text x="25" y="80" font-size="12.5" font-weight="700" fill="#047857">文具 (20%)</text>
+          <rect x="115" y="62" width="210" height="28" rx="6" fill="#CCFBF1" stroke="#10B981" stroke-width="1.8"/>
+          <text x="220" y="81" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">20%</text>
+
+          <rect x="55" y="100" width="450" height="28" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+          <text x="280" y="119" text-anchor="middle" font-size="13" font-weight="800" fill="#047857">總支出 ＝ 180 ÷ 15% ＝ 1200 元；其他 (45%) ＝ 540 元</text>
+        </svg>`,
+        u6_s3: `<svg viewBox="0 0 560 142" class="w-full max-w-lg mx-auto">
+          <rect x="25" y="18" width="160" height="106" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+          <text x="105" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">長條圖（具體人數）</text>
+          <rect x="55" y="62" width="34" height="44" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+          <text x="72" y="57" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B45309">9人</text>
+          <text x="72" y="118" text-anchor="middle" font-size="10.5" fill="#475569">芒果</text>
+          <rect x="115" y="52" width="34" height="54" fill="#E2E8F0" stroke="#94A3B8" stroke-dasharray="3,2"/>
+          <text x="132" y="47" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">?人</text>
+          <text x="132" y="118" text-anchor="middle" font-size="10.5" fill="#475569">草莓</text>
+
+          <rect x="200" y="42" width="160" height="58" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+          <text x="280" y="65" text-anchor="middle" font-size="12" font-weight="800" fill="#047857">共同橋樑：芒果</text>
+          <text x="280" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#0F766E">9 ÷ 30% ＝ 30 人</text>
+
+          <rect x="375" y="18" width="160" height="106" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+          <text x="455" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">圓形圖（角度/比例）</text>
+          <text x="455" y="68" text-anchor="middle" font-size="12" font-weight="800" fill="#B45309">芒果：108° (30%)</text>
+          <text x="455" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">草莓：40% → 12人</text>
+        </svg>`
+      };
+
+      // ==========================================
+      // 3. 全 6 單元完整資料結構（36 題分級挑戰題）
+      // ==========================================
+      const UNITS_DATA = [
+        {
+          id: 1,
+          title: '四則混合運算',
+          icon: '🧮',
+          priority: '第 4 順位',
+          core: '分數與小數的四則混合計算、括號運算順序、運用交換律／結合律／分配律簡化計算',
+          extension: '繁分數化簡、連鎖分數計算、定義新運算符號、國中負數與去括號變號先修',
+          techniquesSummary: '變形分配律（分小互化）、裂項相消法、整體換元法',
+          goal: '從「按順序硬算」升級為「代數結構思維」，熟練分小互化提取公因數、母積子差裂項相消與整體換元法，提前銜接國一正負數與代數運算。',
+          interactiveId: 'lab_u1',
+          concepts: [
+            {
+              title: '1. 分配律的雙向運用與「除法陷阱」',
+              body: `<p class="text-slate-700 mb-2">看到乘加、乘減算式，先檢查有沒有隱藏的相同因數（常偽裝成「分數與小數混寫」或「小數點移位」），把公因數提出來就能湊整。同時牢記國一最常踩雷的<strong>除法分配律陷阱</strong>：</p>
+              <ul class="list-disc pl-5 space-y-1 text-slate-700 text-sm">
+                <li><strong>被除數可以拆：</strong>(a ＋ b) ÷ c ＝ a ÷ c ＋ b ÷ c（成立 ✓）</li>
+                <li><strong>除數絕對不能拆：</strong>c ÷ (a ＋ b) ≠ c ÷ a ＋ c ÷ b（<span class="text-rose-600 font-bold">錯誤 ✕</span>，必須先算括號內再除）</li>
+              </ul>`
+            },
+            {
+              title: '2. 結構抵消（裂項相消）與去括號變號（國中先修）',
+              body: `<ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-sm">
+                <li><strong>裂項相消：</strong>分母為「兩數相乘」、分子剛好等於「分母兩數之差」（母積子差）時，可拆成兩分數相減，中間一正一負全消光。</li>
+                <li><strong>去括號變號：</strong>括號前面是<strong>減號或除號</strong>時，去括號內部的運算符號必須反轉：<strong>a − (b − c) ＝ a − b ＋ c</strong>、<strong>a ÷ (b ÷ c) ＝ a ÷ b × c</strong>。</li>
+              </ul>`
+            }
+          ],
+          skills: [
+            {
+              name: '變形分配律（分小互化 ＋ 提取公因數）',
+              mantra: '一串乘加乘減先找「雙胞胎」（相同因數）！把分數與小數統一格式，提出公因數後括號內通常會湊出 1、10、100！',
+              problem: `計算：3.75 × ${F(2,5,6)} ＋ ${F(3,4,3)} × 3.6`,
+              svg: SVGS.u1_s1,
+              trap: '直接把所有小數換成假分數硬乘，分子分母數字變超大，既耗時又容易約分出錯。',
+              solution: `1. 統一形式找雙胞胎：發現 ${F(3,4,3)} ＝ 3.75，且 ${F(2,5,6)} ＝ 6.4。<br>2. 逆用分配律提取公因數：3.75 × (6.4 ＋ 3.6) ＝ 3.75 × 10 ＝ <strong>37.5</strong>。`
+            },
+            {
+              name: '裂項相消法（母積子差對消）',
+              mantra: '分母是「差 1 的連續整數相乘」、分子是 1 時，拆成「前分母分之一 − 後分母分之一」，中間全消光，只留「頭 − 尾」！',
+              problem: `計算：${F(1,'1×2')} ＋ ${F(1,'2×3')} ＋ ${F(1,'3×4')} ＋ … ＋ ${F(1,'19×20')}`,
+              svg: SVGS.u1_s2,
+              trap: '試圖硬算前幾項通分，面對 19 項連加完全無從下手。',
+              solution: `全部拆成 (1 − ${F(1,2)}) ＋ (${F(1,2)} − ${F(1,3)}) ＋ … ＋ (${F(1,19)} − ${F(1,20)})，中間相鄰正負抵消，只剩 1 − ${F(1,20)} ＝ <strong>${F(19,20)}</strong>。`
+            },
+            {
+              name: '整體換元法（設代數打包長算式）',
+              mantra: '看到重複出現的長串分數，千萬別通分！設成 A 與 B，用分配律展開後，最麻煩的乘積 AB 會直接抵消！',
+              problem: `計算：(1＋${F(1,2)}＋${F(1,3)}＋${F(1,4)}) × (${F(1,2)}＋${F(1,3)}＋${F(1,4)}＋${F(1,5)}) − (1＋${F(1,2)}＋${F(1,3)}＋${F(1,4)}＋${F(1,5)}) × (${F(1,2)}＋${F(1,3)}＋${F(1,4)})`,
+              svg: SVGS.u1_s3,
+              trap: '先把四個括號各自通分成分母 60 再相乘相減，計算量極大。',
+              solution: `設 A ＝ ${F(1,2)}＋${F(1,3)}＋${F(1,4)}，B ＝ A ＋ ${F(1,5)}。<br>原式 ＝ (1＋A)×B − (1＋B)×A ＝ B ＋ AB − A − AB ＝ B − A ＝ <strong>${F(1,5)}</strong>。`
+            }
+          ],
+          challenges: [
+            { level: 1, title: '移位湊公因數', q: '計算：7.2 × 4.6 ＋ 72 × 0.54', hint: '利用積不變性質：把 72 縮小 10 倍變 7.2，同時把 0.54 放大 10 倍變 5.4！', ans: '改寫為 7.2 × 4.6 ＋ 7.2 × 5.4 ＝ 7.2 × (4.6 ＋ 5.4) ＝ 7.2 × 10 ＝ <strong>72</strong>。' },
+            { level: 1, title: '帶分數湊整巧算', q: `計算：${F(24,25,99)} × 25`, hint: '觀察它距離整數 100 只差 1/25，改寫成 (100 − 1/25) 再用分配律乘開！', ans: `(100 − ${F(1,25)}) × 25 ＝ 2500 − 1 ＝ <strong>2499</strong>。` },
+            { level: 2, title: '差不為 1 的裂項', q: `計算：${F(1,'2×4')} ＋ ${F(1,'4×6')} ＋ ${F(1,'6×8')} ＋ … ＋ ${F(1,'18×20')}`, hint: '分母兩數相差 2，直接拆成相減會變原本的 2 倍，所以外面要先乘以 1/2 還原！', ans: `${F(1,2)} × [(${F(1,2)}−${F(1,4)}) ＋ (${F(1,4)}−${F(1,6)}) ＋ … ＋ (${F(1,18)}−${F(1,20)})] ＝ ${F(1,2)} × (${F(1,2)}−${F(1,20)}) ＝ ${F(1,2)} × ${F(9,20)} ＝ <strong>${F(9,40)}</strong>。` },
+            { level: 2, title: '定義新運算', q: '規定一種新運算符號「★」，規則為：a ★ b ＝ a × b − a ＋ b。請問 (4 ★ 3) ★ 2 的結果是多少？', hint: '括號優先！先算出 4 ★ 3，再把結果當成新的 a 代入與 2 運算。', ans: '先算 4 ★ 3 ＝ 4×3 − 4 ＋ 3 ＝ 11；再算 11 ★ 2 ＝ 11×2 − 11 ＋ 2 ＝ <strong>13</strong>。' },
+            { level: 3, title: '去括號變號與繁分數', q: `計算：2026 − [ 2026 − 1 ÷ (1 ＋ 1 ÷ (2 ＋ ${F(1,3)})) ]`, hint: '外層 2026 − (2026 − x) 去括號變號後兩個 2026 直接抵消！接下來由最內層 2 + 1/3 往外一層層算。', ans: `最內層 2＋${F(1,3)}＝${F(7,3)} → 1 ÷ ${F(7,3)}＝${F(3,7)} → 1＋${F(3,7)}＝${F(10,7)} → 1 ÷ ${F(10,7)} ＝ <strong>${F(7,10)}</strong>。` },
+            { level: 3, title: '連乘約分對消', q: `計算：(1＋${F(1,2)}) × (1＋${F(1,3)}) × (1＋${F(1,4)}) × … × (1＋${F(1,19)})`, hint: '先把每個括號內換成假分數排開，觀察分子與分母能否斜斜的連續約掉！', ans: `${F(3,2)} × ${F(4,3)} × ${F(5,4)} × … × ${F(20,19)} ＝ ${F(20,2)} ＝ <strong>10</strong>。` }
+          ]
+        },
+        {
+          id: 2,
+          title: '柱體的體積和表面積',
+          icon: '🧊',
+          priority: '第 3 順位',
+          core: '直角柱與圓柱的體積（底面積 × 高）、表面積（兩底面積 ＋ 側面積）、簡單複合形體',
+          extension: '挖空／穿孔立體表面積、截頭圓柱（斜切柱體）體積、平面旋轉體、浸水排水法進階題',
+          techniquesSummary: '三視圖投影法、補形對拼法、展開圖拉直法',
+          goal: '從背公式升級成「空間降維思維」，掌握三視圖投影速算凹凸表面積、斜切柱體倒扣補形與展開圖求最短路徑。',
+          interactiveId: 'lab_u2',
+          concepts: [
+            {
+              title: '1. 直柱體側面積的萬能公式',
+              body: `<p class="text-slate-700">不管是三角柱、六角柱還是圓柱，側面剪開攤平必為大長方形：<strong>柱體側面積 ＝ 底面周長 × 柱高</strong>。計算複合柱體表面積時，先算底面周長再乘高最快也最不易漏面。</p>`
+            },
+            {
+              title: '2. 立體轉平面（三視圖投影）與補形對拼',
+              body: `<ul class="list-disc pl-5 space-y-1.5 text-slate-700 text-sm">
+                <li><strong>挖洞三口訣：</strong>頂角挖洞不變（+0）、稜邊挖洞增 2 內壁、頂面中央挖洞（未貫穿）增 4 內壁；若完全貫穿，則需扣掉上下洞口再加 4 貫穿側壁。</li>
+                <li><strong>斜切柱體：</strong>兩塊相同斜切柱體「倒扣對拼」必合體為直柱體，體積 ＝ 底面積 × (最短高 ＋ 最長高) ÷ 2。</li>
+              </ul>`
+            }
+          ],
+          skills: [
+            {
+              name: '三視圖投影法（破解挖空／凹凸立體表面積）',
+              mantra: '頂面正中央挖洞（未挖穿）時，坑底剛好補回原本少掉的洞口，只需額外加上 4 個內側壁！',
+              problem: '在一個邊長 10 公分的正方體木塊「頂面正中央」，向下挖掉一個邊長 4 公分的小正方體（未挖穿到底），請問剩下立體的表面積是多少平方公分？',
+              svg: SVGS.u2_s1,
+              trap: '誤以為挖掉一塊體積，表面積就會變小；或忘記坑底剛好補回洞口，多扣了一次 4×4。',
+              solution: '原表面積 ＝ 10×10×6 ＝ 600 cm²；坑底補回頂面洞口（±0）；新增 4 側內壁 ＝ 4×4×4 ＝ 64 cm²。總表面積 ＝ 600 ＋ 64 ＝ <strong>664 平方公分</strong>。'
+            },
+            {
+              name: '補形對拼法（破解斜切圓柱／截頭柱體體積）',
+              mantra: '拿一個一模一樣的斜切圓柱「倒扣」拼上去，合體成高為 (最短高＋最長高) 的完整直圓柱，最後除以 2！',
+              problem: '一個底面半徑 5 公分的圓柱被斜切一刀，切完後最短高是 6 公分、最長高是 10 公分。請問這個斜切圓柱的體積是多少立方公分？（圓周率以 3.14 計算）',
+              svg: SVGS.u2_s2,
+              trap: '不知道怎麼求斜切那塊不規則頂部的體積而卡關。',
+              solution: '兩塊倒扣拼成高 6＋10＝16 cm 的完整圓柱（2V ＝ 5×5×3.14×16 ＝ 1256 cm³），除以 2 得原體積 ＝ 1256 ÷ 2 ＝ <strong>628 立方公分</strong>。'
+            },
+            {
+              name: '展開圖拉直法（破解柱體表面最短路徑）',
+              mantra: '空間中的曲線不好算，把立體側面「剪開攤平」成平面長方形，兩點之間直線（對角線）最短！',
+              problem: '一個底面圓周長 12 公分、高 5 公分的圓柱形紙筒，螞蟻從底面圓周 A 點出發，沿側面繞完整一圈爬到 A 正上方頂面的 B 點，最短距離是多少公分？',
+              svg: SVGS.u2_s3,
+              trap: '沿著底面走一圈再往上爬（12＋5＝17 cm），沒發現斜著拉成對角線更短。',
+              solution: '側面展開為長 12 cm、寬 5 cm 的長方形，A 在左下角、B 在右上角。利用直角三角形經典邊長比 5：12：13（5²＋12²＝13²），最短距離為 <strong>13 公分</strong>。'
+            }
+          ],
+          challenges: [
+            { level: 1, title: '空心水管體積', q: '一段空心圓柱形水泥管，外圓半徑 6cm、內圓半徑 4cm、管長 10cm。請問水泥體積是多少立方公分？（π＝3.14）', hint: '先算環形底面積 (R² − r²) × 3.14，再一次乘以管長，少算一次 3.14！', ans: '(6×6 − 4×4) × 3.14 × 10 ＝ 20 × 3.14 × 10 ＝ <strong>628 立方公分</strong>。' },
+            { level: 1, title: '正方體挖角', q: '在邊長 10cm 的正方體木塊的一個「角落」上，挖掉一個邊長 3cm 的小正方體。請問剩下立體的表面積是多少平方公分？', hint: '用三視圖投影看看，少掉的外面 3 個小面是不是剛好被內部新露出的 3 個面補回來？', ans: '少 3 面、多 3 面剛好抵消，表面積不變 ＝ 10×10×6 ＝ <strong>600 平方公分</strong>。' },
+            { level: 2, title: '貫穿挖孔表面積', q: '邊長 10cm 的正方體，從正中央由上往下「完全貫穿」挖掉底面邊長 4cm 的正方形孔洞。請問剩下立體的表面積是多少？', hint: '完全挖穿就沒有坑底可補！要扣掉上下 2 個洞口，加上內部 4 個貫穿長方形牆壁。', ans: '600 − 4×4×2 ＋ (4×4)×10 ＝ 600 − 32 ＋ 160 ＝ <strong>728 平方公分</strong>。' },
+            { level: 2, title: '平面旋轉體', q: '長 8cm、寬 5cm 的長方形硬紙板，分別以「長邊」和「寬邊」為軸快速旋轉一圈形成兩圓柱，請問兩者體積相差多少？（π＝3.14）', hint: '當軸的那邊是「高」，沒當軸的那邊是「半徑」！把 3.14 留到最後再乘。', ans: '長為軸：5²×8×π＝200π；寬為軸：8²×5×π＝320π。相差 120×3.14 ＝ <strong>376.8 立方公分</strong>。' },
+            { level: 3, title: '浸水排水進階', q: '內部底面積 200 cm² 的長方體水槽裝有深 12cm 的水。將底面積 40 cm²、高 20cm 的實心鐵柱「垂直」插到底（水未溢出），水深變成幾公分？', hint: '鐵柱很高不會完全沉入！想成「水的體積不變，但水能站立的底面積變小了」。', ans: '水體積 ＝ 200×12 ＝ 2400 cm³；剩餘底面積 ＝ 200 − 40 ＝ 160 cm²；新水深 ＝ 2400 ÷ 160 ＝ <strong>15 公分</strong>（驗證 15＜20 成立）。' },
+            { level: 3, title: '斜切倒水問題', q: '內部底面半徑 4cm、高 15cm 的圓柱玻璃杯裝滿水後傾斜倒水，直到水面剛好從杯口最高處切到杯底最低處，杯內還剩多少立方公分的水？（π＝3.14）', hint: '對角斜切面剛好把整個圓柱對稱平分成兩半！', ans: '整杯體積 ＝ 4×4×3.14×15 ＝ 240×3.14；剩下一半 ＝ 120×3.14 ＝ <strong>376.8 立方公分</strong>。' }
+          ]
+        },
+        {
+          id: 3,
+          title: '基準量和比較量',
+          icon: '⚖️',
+          priority: '第 2 順位',
+          core: '認識基準量（單位 1）與比較量、求比值、母子和（兩量之和）與母子差（兩量之差）',
+          extension: '多層次基準量轉換、不變量問題（內部轉移總和不變、稀釋糖重不變）、進階量率對應',
+          techniquesSummary: '量率對應法、抓不變量法、盈虧對應法',
+          goal: '擺脫死背母子和／母子差公式，徹底建立「單位 1」、「量率對應」與「抓不變量」三大核心思維，無痛銜接國中代數設未知數 x。',
+          interactiveId: 'lab_u3',
+          concepts: [
+            {
+              title: '1. 鎖定「單位 1」與量率對應萬能公式',
+              body: `<p class="text-slate-700 mb-2">看到「<strong>是、佔、比、相當於</strong>」，後面的對象就是基準量（單位 1）。逆推基準量只要找一組對應的具體數量與分率相除：</p>
+              <p class="text-indigoMain font-extrabold bg-indigo-50/70 p-3 rounded-xl border border-indigo-100 text-center">基準量（單位 1）＝ 具體數量 ÷ 對應分率</p>`
+            },
+            {
+              title: '2. 抓不變量（統一單位 1 的秘密武器）',
+              body: `<p class="text-slate-700 text-sm">題目中若有量增減導致前後基準量不同時，先鎖定<strong>「從頭到尾都沒變的量」</strong>（例如：沒轉學的女生人數、內部轉移時的兩人總錢數、加水稀釋時不變的純糖重），將它定為共同單位 1，就能直接做分率加減。</p>`
+            }
+          ],
+          skills: [
+            {
+              name: '量率對應法（破解「剩下的幾分之幾」多層次轉換）',
+              mantra: '遇到「剩下的幾分之幾」，先統一換算成「佔全部的幾分之幾」，再用 剩下的數量 ÷ 剩下的分率 ＝ 全部！',
+              problem: `一本故事書，小傑第一天看了全書的 ${F(1,4)}，第二天看了<strong>剩下的</strong> ${F(2,5)}，此時還剩 54 頁沒看。請問這本故事書共有幾頁？`,
+              svg: SVGS.u3_s1,
+              trap: `直接用 1 − ${F(1,4)} − ${F(2,5)} ＝ ${F(7,20)}，忘記第二天的基準量已經變成「第一天剩下的」。`,
+              solution: `第一天看完剩全書的 ${F(3,4)}；第二天看完剩「剩下的」 ${F(3,5)}，即佔全書的 ${F(3,4)} × ${F(3,5)} ＝ ${F(9,20)}。全書 ＝ 54 ÷ ${F(9,20)} ＝ <strong>120 頁</strong>。`
+            },
+            {
+              name: '抓不變量法（破解單邊增減的比例變動）',
+              mantra: '誰沒變，誰就是單位 1！算出變動前後的分率差，直接對應實際增減的人數！',
+              problem: `班上原本男生人數是女生人數的 ${F(3,4)}，轉來 3 位男生後，男生變成女生的 ${F(5,6)}。請問原來全班共有幾人？`,
+              svg: SVGS.u3_s2,
+              trap: '以「全班總人數」當單位 1，結果轉入男生後總人數變了，分母無法直接相減。',
+              solution: `鎖定<strong>女生人數</strong>為單位 1。男生佔比增加 ${F(5,6)} − ${F(3,4)} ＝ ${F(1,12)}，剛好對應 3 人 → 女生 ＝ 3 ÷ ${F(1,12)} ＝ 36 人，原來男生 ＝ 36 × ${F(3,4)} ＝ 27 人，原全班 ＝ <strong>63 人</strong>。`
+            },
+            {
+              name: '盈虧對應法（破解折數與賺賠的基準量陷阱）',
+              mantra: '打折是以「定價」為單位 1！一賺一賠時，兩次售價差 ＝ 賺的錢 ＋ 賠的錢，除以折數差就秒出定價！',
+              problem: '一件外套按定價打八折出售，比成本多賺 120 元；若改打七折出售，則會虧本 60 元。請問定價與成本各是多少元？',
+              svg: SVGS.u3_s3,
+              trap: '把兩次售價差誤算成 120 − 60 ＝ 60 元，忽略一正一負在數線上要相加。',
+              solution: '售價差 ＝ 120 ＋ 60 ＝ 180 元，對應折數差 0.8 − 0.7 ＝ 0.1 → 定價 ＝ 180 ÷ 0.1 ＝ <strong>1800 元</strong>；八折賣 1440 元且賺 120 元 → 成本 ＝ 1440 − 120 ＝ <strong>1320 元</strong>。'
+            }
+          ],
+          challenges: [
+            { level: 1, title: '成本與折數', q: '一雙運動鞋依成本加三成五作定價，週年慶按定價打八折賣出，最後售價 2160 元。請問成本是多少元？', hint: '把成本當單位 1，連乘算出最終售價是成本的幾倍（1.35 × 0.8）。', ans: '1.35 × 0.8 ＝ 1.08 倍；成本 ＝ 2160 ÷ 1.08 ＝ <strong>2000 元</strong>。' },
+            { level: 1, title: '多退少補量率對應', q: `小明買書包花掉全部錢的 ${F(1,3)} 又多 40 元，買鉛筆盒花掉全部的 ${F(1,4)} 又少 10 元，最後剩 120 元。原本帶多少元？`, hint: '把多花的 40 元加回剩下的錢、少花的 10 元扣掉，就能剛好對齊剩餘分率！', ans: `對應金額 ＝ 120 ＋ 40 − 10 ＝ 150 元；對應分率 ＝ 1 − ${F(1,3)} − ${F(1,4)} ＝ ${F(5,12)}；原本帶 150 ÷ ${F(5,12)} ＝ <strong>360 元</strong>。` },
+            { level: 2, title: '內部轉移不變量', q: `甲、乙共有 450 元，原甲是乙的 ${F(2,3)}；乙給甲一些錢後，甲變乙的 ${F(4,5)}。請問乙給了甲多少元？`, hint: '錢在兩人之間流動，總錢數 450 元永遠不變！改算甲佔「全部」的幾分之幾。', ans: `原甲佔 ${F(2,5)}（180 元）；後來甲佔 ${F(4,9)}（200 元）；乙給甲 200 − 180 ＝ <strong>20 元</strong>。` },
+            { level: 2, title: '基準量轉換陷阱', q: `水結成冰時，體積會增加 ${F(1,11)}。那麼這塊冰完全融化成水時，體積會減少幾分之幾？`, hint: '結冰以「水」為單位 1，融化以「冰」為單位 1！設水為 11 份最不會錯。', ans: `設水 11 份 → 結冰變 12 份；融化減少 1 份，佔冰的 <strong>${F(1,12)}</strong>。` },
+            { level: 3, title: '連續剩餘倒推', q: '一桶油第一次用去全部一半又多 2 公斤，第二次用去「剩下的」一半又少 1 公斤，最後剩 7 公斤。這桶油原重幾公斤？', hint: '由後往前倒推：用去「少」的要減回去，用去「多」的要加回來！', ans: '第二次用前：(7 − 1) × 2 ＝ 12 公斤；原本：(12 ＋ 2) × 2 ＝ <strong>28 公斤</strong>。' },
+            { level: 3, title: '濃度稀釋不變量', q: '一杯重 300 公克、濃度 20% 的糖水，想稀釋成濃度 15% 的糖水，需要再加入多少公克的純水？', hint: '加水過程中「純糖的重量」完全不變！先算糖重，再除以新濃度得新總重。', ans: '糖重 ＝ 300 × 20% ＝ 60g；新總重 ＝ 60 ÷ 15% ＝ 400g；需加水 400 − 300 ＝ <strong>100 公克</strong>。' }
+          ]
+        },
+        {
+          id: 4,
+          title: '放大圖、縮圖和比例尺',
+          icon: '🗺️',
+          priority: '第 5 順位',
+          core: '對應角相等、對應邊成比例、面積倍數關係（邊長 n 倍，面積 n² 倍）、地圖比例尺換算',
+          extension: '體積縮放關係（n³ 倍）、相似三角形基礎、影子測高問題、比例尺結合速率',
+          techniquesSummary: '維度倍率法（k / k² / k³）、去 0 速換與速率連動、相似比例式',
+          goal: '徹底釐清一維長度、二維面積與三維體積的縮放倍率差異，熟練地圖比例尺去 0 速換與陽光影子相似測高，銜接國三相似形。',
+          interactiveId: 'lab_u4',
+          concepts: [
+            {
+              title: '1. 縮放的「一不變、三倍率」（維度法則）',
+              body: `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center text-sm">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">對應角度</div><div class="font-extrabold text-slate-800 mt-1">永遠不變</div></div>
+                <div class="bg-indigo-50 p-3 rounded-xl border border-indigo-200"><div class="text-xs text-indigoMain">一維長度／周長</div><div class="font-extrabold text-indigoMain mt-1">k 倍</div></div>
+                <div class="bg-amber-50 p-3 rounded-xl border border-amber-200"><div class="text-xs text-amber-700">二維面積／表面積</div><div class="font-extrabold text-amber-700 mt-1">k² 倍</div></div>
+                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200"><div class="text-xs text-emerald-700">三維體積／容積</div><div class="font-extrabold text-emerald-700 mt-1">k³ 倍</div></div>
+              </div>`
+            },
+            {
+              title: '2. 比例尺本質與「去 0 速換口訣」',
+              body: `<p class="text-slate-700 text-sm">比例尺永遠是一維的<strong>「圖上長度：實際長度」</strong>，絕不是面積比！計算地圖題善用速換口訣：<strong>公分轉公尺「去 2 個 0」</strong>、<strong>公分轉公里「去 5 個 0」</strong>。</p>`
+            }
+          ],
+          skills: [
+            {
+              name: '維度倍率法（破解地圖面積與實際面積陷阱）',
+              mantra: '求實際面積最穩妥是「先算實際長寬再相乘」；若直接用圖上面積乘倍率，切記要乘比例尺分母的平方 (k²)！',
+              problem: '在比例尺 1：20000 的地圖上，長方形公園的長是 3cm、寬是 2cm。請問公園實際面積是多少公頃？（1 公頃 ＝ 10000 平方公尺）',
+              svg: SVGS.u4_s1,
+              trap: '把圖上面積 6 cm² 直接乘以 20000，忘記面積是二維必須乘 20000²。',
+              solution: '去 2 個 0 知 1cm ＝ 200m → 實際長 600m、寬 400m → 實際面積 ＝ 600 × 400 ＝ 240000 m² ＝ <strong>24 公頃</strong>。'
+            },
+            {
+              name: '去 0 速換與速率連動法（比例尺結合速率）',
+              mantra: '看到「時速（公里/時）」，第一時間把比例尺「去 5 個 0」換成 1 公分代表幾公里，再套用 時間＝距離÷速率！',
+              problem: '在比例尺 1：250000 的地圖上，甲、乙兩地相距 12 公分。爸爸以時速 60 公里從甲開往乙，需要幾分鐘？',
+              svg: SVGS.u4_s2,
+              trap: '把 12 × 250000 乘出 3000000 公分再慢慢數小數點，容易多或少一個 0。',
+              solution: '250000 去 5 個 0 ＝ 2.5 km（1cm 代表 2.5 km）→ 實際距離 ＝ 12 × 2.5 ＝ 30 km → 時間 ＝ 30 ÷ 60 ＝ 0.5 小時 ＝ <strong>30 分鐘</strong>。'
+            },
+            {
+              name: '比例式連動法（破解陽光影子測高問題）',
+              mantra: '同一時間陽光平行，形成相似直角三角形，「物高：影長」比值永遠固定！',
+              problem: '同一時間在陽光下，身高 150 公分的小明影子長 100 公分；旁邊大樹的影子長 6 公尺，請問大樹高幾公尺？',
+              svg: SVGS.u4_s3,
+              trap: '被「公分」和「公尺」不同單位搞混，其實兩邊各自求比值時單位會自動約掉！',
+              solution: '小明「高 ÷ 影」＝ 150 ÷ 100 ＝ 1.5 倍 → 大樹高度也是影長的 1.5 倍 ＝ 6 × 1.5 ＝ <strong>9 公尺</strong>。'
+            }
+          ],
+          challenges: [
+            { level: 1, title: '角度與周長陷阱', q: '將一個周長 24cm、其中一個內角為 60° 的三角形放大成 3 倍圖。放大後周長是幾公分？60° 的角會變成幾度？', hint: '周長是一維長度會乘 3，但角度縮放永遠不變！', ans: '周長 ＝ 24 × 3 ＝ <strong>72 公分</strong>；角度仍是 <strong>60°</strong>。' },
+            { level: 1, title: '圖示比例尺換算', q: '地圖的圖示比例尺畫著「1 格長 2 公分，代表實際距離 5 公里」。請問這張地圖的數字比例尺是多少？', hint: '先把 5 公里換成公分（補 5 個 0），再把 2：500000 約分成 1 開頭！', ans: '5 公里 ＝ 500000 cm → 2：500000 ＝ <strong>1：250000</strong>。' },
+            { level: 2, title: '面積反推比例尺', q: '實際面積 18 公頃的矩形重劃區，在都市計畫圖上畫出來的面積是 2 平方公分。請問這張圖的比例尺是多少？', hint: '先統一成平方公分算出「面積比 1：k²」，最後找哪個數自己乘自己等於 k²！', ans: '18 公頃 ＝ 1,800,000,000 cm²；面積比 ＝ 1：900,000,000；因 30000² ＝ 900,000,000，故比例尺為 <strong>1：30000</strong>。' },
+            { level: 2, title: '體積三維縮放', q: '比例 1：20 的汽車縮小模型，油箱容積（體積）是 5 立方公分。請問實際汽車的油箱容積是多少公升？', hint: '容積是三維體積，要乘以 20 × 20 × 20！最後 1000 立方公分 ＝ 1 公升。', ans: '5 × 20³ ＝ 5 × 8000 ＝ 40000 cm³ ＝ <strong>40 公升</strong>。' },
+            { level: 3, title: '牆面折影測高', q: '同一時間，2m 竹竿影長 1.5m。旁邊大樓的影子落在地上長 12m，另一部分投射在垂直圍牆上高 4m。請問大樓實際高幾公尺？', hint: '把大樓在 4m 高處橫切一刀！這 4m 對應牆上的影子，上半部大樓的影子就完整落在地上（12m）。', ans: `高÷影 ＝ 2÷1.5 ＝ ${F(4,3)}；上半部樓高 ＝ 12 × ${F(4,3)} ＝ 16m；總高 ＝ 16 ＋ 4 ＝ <strong>20 公尺</strong>。` },
+            { level: 3, title: '雙比例尺面積轉換', q: '在比例尺 1：40000 的 A 地圖上，森林公園面積為 9 cm²。若改畫在比例尺 1：20000 的 B 地圖上，圖上面積變成幾平方公分？', hint: 'B 地圖把相同長度畫成 A 地圖的 2 倍，那圖上面積會變成幾倍？', ans: '長度放大 40000÷20000＝2 倍 → 面積放大 2²＝4 倍 → 9 × 4 ＝ <strong>36 平方公分</strong>。' }
+          ]
+        },
+        {
+          id: 5,
+          title: '怎樣解題',
+          icon: '🧩',
+          priority: '👑 第 1 順位',
+          core: '雞兔問題、年齡問題、追趕與相向（速率）問題、平均數與基準數應用題',
+          extension: '變形雞兔（倒扣分／三種量）、工程問題（合作與輪流）、火車過橋、流水行船',
+          techniquesSummary: '極端假設法、相對速率法、抓不變量法（年齡／工程）',
+          goal: '私中與資優競試超級決勝單元！從列表試誤升級為「模型化思維」，熟練極端假設、相對速率、年齡不變量與工程設總量，銜接國一一元一次方程式。',
+          interactiveId: 'lab_u5',
+          concepts: [
+            {
+              title: '1. 差量替換（假設法的本質）',
+              body: `<p class="text-slate-700 text-sm">只要題目有「總數量」與「兩種標準的總和」（答對加分 vs. 倒扣、大船 vs. 小船），全都是雞兔問題的變身。核心公式：<strong>替換個數 ＝ 假設與實際的總差額 ÷ 單一替換差量</strong>。</p>`
+            },
+            {
+              title: '2. 相對運動與尋找不變量',
+              body: `<ul class="list-disc pl-5 space-y-1 text-slate-700 text-sm">
+                <li><strong>相對速率：</strong>相向／背向而行用<strong>速率和（v₁＋v₂）</strong>；同向追趕用<strong>速率差（v快−v慢）</strong>。</li>
+                <li><strong>不變量：</strong>兩人<strong>年齡差永遠不變</strong>；工程問題善用「設總工程量為天數最小公倍數」避免分數通分。</li>
+              </ul>`
+            }
+          ],
+          skills: [
+            {
+              name: '極端假設法（破解倒扣分／變形雞兔）',
+              mantra: '先假設「全部都是同一種」，算出總差額再除以單題差量。切記：倒扣分時一對一錯的差量是「加分 ＋ 扣分」！',
+              problem: '數學競試共有 25 題，答對 1 題得 4 分，答錯 1 題倒扣 2 分。小傑全部作答共得 64 分，請問他答對了幾題？',
+              svg: SVGS.u5_s1,
+              trap: '把單題差量誤算成 4 − 2 ＝ 2 分，忘記答錯不但沒拿 4 分還要倒扣 2 分。',
+              solution: '假設全對得 25×4＝100 分，比實際多 100−64＝36 分。換 1 題差 4＋2＝6 分 → 答錯 36÷6＝6 題 → 答對 25−6 ＝ <strong>19 題</strong>。'
+            },
+            {
+              name: '相對速率法（破解環形跑道追及與相遇）',
+              mantra: '環形跑道同時同地出發：背向第一次相遇「合跑 1 圈（速率和）」；同向第一次追上「多跑 1 圈（速率差）」！',
+              problem: '甲、乙在周長 400m 環形跑道同時同地出發，甲每秒跑 6m、乙每秒跑 4m。(1) 背向而行幾秒後第一次相遇？(2) 同向而行幾秒後甲第一次追上乙？',
+              svg: SVGS.u5_s2,
+              trap: '搞混何時該把速率相加、何時該相減。',
+              solution: '(1) 背向用速率和：400 ÷ (6＋4) ＝ <strong>40 秒</strong>。<br>(2) 同向用速率差：400 ÷ (6−4) ＝ <strong>200 秒</strong>。'
+            },
+            {
+              name: '抓不變量法（破解年齡倍數問題）',
+              mantra: '年齡差永遠不變！把「幾倍」轉成「差幾份」，用 年齡差 ÷ 份數差 ＝ 1 份（年紀較小者）！',
+              problem: '今年爸爸 42 歲、兒子 10 歲。請問幾年後，爸爸的年齡剛好是兒子的 3 倍？',
+              svg: SVGS.u5_s3,
+              trap: '拿 42 ÷ 3 亂除，忘記爸爸跟兒子會「同時長大」。',
+              solution: '年齡差 ＝ 42−10 ＝ 32 歲（不變）。3 倍時相差 3−1＝2 份 → 當時兒子 ＝ 32÷2 ＝ 16 歲 → 經過 16−10 ＝ <strong>6 年後</strong>。'
+            }
+          ],
+          challenges: [
+            { level: 1, title: '年齡逆推', q: '今年媽媽 38 歲、女兒 14 歲。請問「幾年前」媽媽的年齡剛好是女兒的 4 倍？', hint: '年齡差 24 歲不變，4 倍時相差 3 份，算出當時女兒幾歲再與今年比較！', ans: '年齡差 24 歲 → 當時女兒 ＝ 24 ÷ (4−1) ＝ 8 歲 → 14 − 8 ＝ <strong>6 年前</strong>。' },
+            { level: 1, title: '變形雞兔（瓷碗賠錢）', q: '運送 100 個瓷碗，安全送到 1 個賺 5 元，打破 1 個不但沒運費還要賠 15 元。最後拿到 420 元，請問打破幾個？', hint: '打破 1 個的單個差量是 5 ＋ 15 ＝ 20 元！', ans: '假設全送到得 500 元，差 500−420＝80 元 → 打破 80 ÷ (5＋15) ＝ <strong>4 個</strong>。' },
+            { level: 2, title: '火車過橋', q: '長 180m 的火車以每秒 20m 等速通過長 420m 的鐵橋，從「車頭進橋」到「車尾完全離橋」共需幾秒？', hint: '盯住車頭走過的距離！總距離 ＝ 橋長 ＋ 車長。', ans: '總距離 ＝ 420 ＋ 180 ＝ 600m → 時間 ＝ 600 ÷ 20 ＝ <strong>30 秒</strong>。' },
+            { level: 2, title: '流水行船', q: '觀光船靜水船速 18 km/h、水速 3 km/h。從甲順流到乙花 4 小時，請問回程逆流從乙回甲需幾小時？', hint: '順流＝船＋水，逆流＝船−水；先算兩碼頭固定距離！', ans: '順流 21 km/h，距離 21×4＝84 km；逆流 15 km/h，時間 84÷15 ＝ <strong>5.6 小時（5 時 36 分）</strong>。' },
+            { level: 3, title: '三量雞兔（分組降維）', q: '蜘蛛(8腳)、蜻蜓(6腳、2對翅)、蟬(6腳、1對翅)共 18 隻，共有 118 隻腳和 20 對翅膀。三種各幾隻？', hint: '蜻蜓和蟬都是 6 隻腳！先合併成「6 腳昆蟲」算出蜘蛛，再用翅膀算蜻蜓與蟬。', ans: '假設全 6 腳得 108 腳 → 蜘蛛 (118−108)÷2 ＝ <strong>5 隻</strong>；剩 13 隻假設全蟬得 13 對翅 → 蜻蜓 (20−13)÷1 ＝ <strong>7 隻</strong>、蟬 <strong>6 隻</strong>。' },
+            { level: 3, title: '工程合作', q: '一項工程甲獨做 12 天、乙獨做 18 天。兩人合作中途甲休息 2 天、乙沒休息，總共花幾天完工？', hint: '設總工程量為 [12, 18]＝36 份！假設甲沒休息，補上甲 2 天工作量再除以兩人合做效率。', ans: '甲日做 3 份、乙日做 2 份；補上甲休 2 天變 36＋6＝42 份 → 42 ÷ (3＋2) ＝ <strong>8.4 天（8又2/5天）</strong>。' }
+          ]
+        },
+        {
+          id: 6,
+          title: '圓形圖',
+          icon: '📊',
+          priority: '第 6 順位',
+          core: '報讀圓形百分圖與圓形圖、計算各項目百分率與圓心角（360° × 比率）、繪製圓形圖',
+          extension: '雙圖表連動判讀（圓形圖結合長條圖還原總數）、百分率總和誤差調整、加權平均概念',
+          techniquesSummary: '角度百分率速換（1%＝3.6°）、交叉還原法、雙圖表橋樑法',
+          goal: '建立「1% ＝ 3.6°」心算直覺，識破雙圓形圖母體不同的陷阱，並能透過雙圖表連動與權重思維還原未知總數與平均。',
+          interactiveId: 'lab_u6',
+          concepts: [
+            {
+              title: '1. 黃金換算常數（1% ＝ 3.6°）與常用快捷鍵',
+              body: `<p class="text-slate-700 text-sm mb-2">全圓 100% ＝ 360°，因此 <strong>百分率轉角度「乘 3.6」</strong>、<strong>角度轉百分率「除 3.6」</strong>。</p>
+              <div class="flex flex-wrap gap-2 text-xs font-bold">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigoMain">5% ＝ 18°</span>
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigoMain">10% ＝ 36°</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800">20% ＝ 72°</span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800">25% ＝ 90°</span>
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800">50% ＝ 180°</span>
+              </div>`
+            },
+            {
+              title: '2. 圓形圖只看「比例」不看「總數」＆ 加權平均',
+              body: `<p class="text-slate-700 text-sm">比較兩張圓形圖時，扇形大不代表人數多，一定要先乘上各自的總人數！若求分組總平均卻沒給總人數，直接把「各組平均 × 該組百分率」相加（或假設總數為 100 人）即可。</p>`
+            }
+          ],
+          skills: [
+            {
+              name: '角度百分率速換法（活用 1% ＝ 3.6°）',
+              mantra: '百分率轉角度「乘 3.6」，角度轉百分率「除 3.6」；看到 36°、72°、108° 直接秒轉 10%、20%、30%！',
+              problem: '社團圓形圖中，機器人社圓心角是 54°，美術社佔全體 25%。(1) 機器人社佔百分之幾？(2) 美術社圓心角幾度？',
+              svg: SVGS.u6_s1,
+              trap: '每次都列長長的分數約分，遇到小數容易算錯。',
+              solution: '(1) 54° ÷ 3.6° ＝ <strong>15%</strong>（心算：36°＋18° ＝ 10%＋5%）。<br>(2) 25 × 3.6° ＝ <strong>90°</strong>。'
+            },
+            {
+              name: '交叉還原法（用差量與比例反推全體總數）',
+              mantra: '結合量率對應！用「兩項目相差的具體金額」÷「兩項目相差的百分率」瞬間還原總數！',
+              problem: '零用錢支出圓形圖中，「買書」佔 35%、「買文具」佔 20%，買書比買文具多花 180 元。請問總支出與其他支出各是多少元？',
+              svg: SVGS.u6_s2,
+              trap: '題目沒給單項金額就卡住，沒發現「差額」也能拿來量率對應。',
+              solution: '百分率差 ＝ 35%−20% ＝ 15% → 總支出 ＝ 180 ÷ 15% ＝ <strong>1200 元</strong>；其他佔 45% → 1200 × 45% ＝ <strong>540 元</strong>。'
+            },
+            {
+              name: '雙圖表連動判讀法（跨圖表找共同橋樑）',
+              mantra: '長條圖給人數、圓形圖給角度！鎖定兩張圖都有資訊的「橋樑項目」，先算總數就能全盤破解！',
+              problem: '水果調查中，長條圖顯示喜歡「芒果」有 9 人，圓形圖顯示「芒果」圓心角 108°、「草莓」佔 40%。請問全班幾人？喜歡草莓幾人？',
+              svg: SVGS.u6_s3,
+              trap: '看兩張不同圖表眼花撩亂，不知從哪個項目切入。',
+              solution: '鎖定橋樑「芒果」：108° ÷ 3.6° ＝ 30% → 全班 ＝ 9 ÷ 30% ＝ <strong>30 人</strong> → 草莓 ＝ 30 × 40% ＝ <strong>12 人</strong>。'
+            }
+          ],
+          challenges: [
+            { level: 1, title: '圓心角求數量', q: '飲料店昨天賣出 400 杯飲料，珍珠奶茶圓心角是 126°。請問賣出幾杯珍珠奶茶？', hint: '先把 126° 除以 3.6° 換成百分率！', ans: '126° ÷ 3.6° ＝ 35%；400 × 35% ＝ <strong>140 杯</strong>。' },
+            { level: 1, title: '百分率誤差調整', q: '600 人票選：甲 302 人、乙 176 人、丙 122 人。各項目四捨五入到整數百分率後，總和是多少？依慣例會調整哪一項？', hint: '逐項除 600 取整數百分率相加，總和不是 100% 時通常調整佔比最大項。', ans: '甲 50%、乙 29%、丙 20%，總和 <strong>99%</strong>；調整佔比最大的<strong>甲方案為 51%</strong>。' },
+            { level: 2, title: '雙圓形圖比較陷阱', q: '甲校 800 人（戴眼鏡 45%）、乙校 600 人（戴眼鏡 55%）。小傑說乙校扇形大所以戴眼鏡人數多，對嗎？兩校相差幾人？', hint: '兩校總人數不同，分別算出實際人數再比較！', ans: '甲校 800×45%＝360 人，乙校 600×55%＝330 人。小傑<strong>不對</strong>，甲校反而多 <strong>30 人</strong>。' },
+            { level: 2, title: '角度差反推總數', q: '圖書館圓形圖中，小說類圓心角比漫畫類多 72°，且小說類比漫畫類多 360 本。請問共有幾本藏書？', hint: '72° 佔全圓 360° 的幾分之幾（或百分之幾）？', ans: '72° ÷ 360° ＝ 20% → 總藏書 ＝ 360 ÷ 20% ＝ <strong>1800 本</strong>。' },
+            { level: 3, title: '圓形圖與加權平均', q: '測驗分三組：甲佔 20%（平均 90 分）、乙佔 50%（平均 80 分）、丙佔 30%（平均 70 分）。請問全班總平均幾分？', hint: '把每組平均乘上該組百分率再相加（或假設全班 100 人）！', ans: '90×20% ＋ 80×50% ＋ 70×30% ＝ 18 ＋ 40 ＋ 21 ＝ <strong>79 分</strong>。' },
+            { level: 3, title: '動態增減重繪圓心角', q: '箱內紅 40%、藍 35%、白 25%，已知白球 15 顆。再放進 20 顆「紅球」後重繪圓形圖，紅球圓心角變幾度？', hint: '放入 20 顆紅球後，紅球數跟「總球數」都會加 20！', ans: '原總球數 15÷25%＝60 顆、原紅球 24 顆；新紅球 44 顆、新總數 80 顆 → 佔 55% → 55 × 3.6° ＝ <strong>198°</strong>。' }
+          ]
+        }
+      ];
+
+      const TOTAL_QUESTIONS = UNITS_DATA.length * 6; // 36 題
+
+      // ==========================================
+      // 4. 狀態管理與 localStorage 存取
+      // ==========================================
+      const STORAGE_KEY = 'g6_s2_gifted_math_progress_v2';
+      const state = {
+        view: 'dashboard', // 'dashboard' 或 1~6
+        tab: 'concepts',   // 'concepts' | 'skills' | 'challenges'
+        completed: {}      // { "u1_q0": true, ... }
+      };
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === 'object') state.completed = parsed;
+        }
+      } catch (e) {
+        console.warn('localStorage 讀取受限，將改用記憶體暫存進度。', e);
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.completed));
+        } catch (e) {
+          console.warn('localStorage 寫入受限。', e);
+        }
+      }
+
+      function getUnitDoneCount(unitId) {
+        let c = 0;
+        for (let i = 0; i < 6; i++) {
+          if (state.completed['u' + unitId + '_q' + i]) c++;
+        }
+        return c;
+      }
+
+      function getTotalDoneCount() {
+        return Object.values(state.completed).filter(Boolean).length;
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(function () {
+          t.classList.add('hidden');
+        }, 2000);
+      }
+
+      // ==========================================
+      // 5. 渲染側邊欄與進度條
+      // ==========================================
+      function renderSidebar() {
+        const total = getTotalDoneCount();
+        const pct = Math.round((total / TOTAL_QUESTIONS) * 100);
+        const sbText = document.getElementById('sidebarProgressText');
+        const sbBar = document.getElementById('sidebarProgressBar');
+        const mobBadge = document.getElementById('mobileProgressBadge');
+        if (sbText) sbText.textContent = total + ' / ' + TOTAL_QUESTIONS + ' 題 (' + pct + '%)';
+        if (sbBar) sbBar.style.width = pct + '%';
+        if (mobBadge) mobBadge.textContent = total + '/' + TOTAL_QUESTIONS;
+
+        const nav = document.getElementById('navList');
+        if (!nav) return;
+
+        let html = `
+          <button type="button" onclick="window.switchView('dashboard')" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold transition ${
+            state.view === 'dashboard'
+              ? 'bg-indigoMain text-white shadow-sm'
+              : 'text-slate-700 hover:bg-slate-100'
+          }">
+            <span>🗺️ 全冊總覽儀表板</span>
+            <span class="text-xs px-2 py-0.5 rounded-full ${state.view === 'dashboard' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-600'}">${pct}%</span>
+          </button>
+          <div class="pt-2 pb-1 px-2 text-xs font-bold text-slate-400 uppercase tracking-wider">單元探險地圖（全 6 單元）</div>
+        `;
+
+        UNITS_DATA.forEach(function (u) {
+          const done = getUnitDoneCount(u.id);
+          const active = state.view === u.id;
+          const badgeClass = done === 6
+            ? (active ? 'bg-emerald-400 text-slate-900' : 'bg-emerald-100 text-emerald-700')
+            : (active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500');
+          html += `
+            <button type="button" onclick="window.switchView(${u.id})" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition text-left ${
+              active ? 'bg-indigoMain text-white shadow-sm' : 'text-slate-700 hover:bg-indigo-50/60'
+            }">
+              <span class="truncate pr-2">${u.icon} 單元 ${u.id}：${u.title}</span>
+              <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${badgeClass}">${done}/6</span>
+            </button>
+          `;
+        });
+        nav.innerHTML = html;
+      }
+
+      // ==========================================
+      // 6. 渲染全冊總覽儀表板
+      // ==========================================
+      function renderDashboard() {
+        const total = getTotalDoneCount();
+        const pct = Math.round((total / TOTAL_QUESTIONS) * 100);
+        const cardsHtml = UNITS_DATA.map(function (u) {
+          const done = getUnitDoneCount(u.id);
+          return `
+            <div onclick="window.switchView(${u.id})" role="button" tabindex="0" class="cursor-pointer group bg-white rounded-2xl p-5 border border-slate-200/80 hover:border-indigoMain hover:shadow-md transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigoMain">第 ${u.id} 單元</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">${u.priority}</span>
+                  </div>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full ${done === 6 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                    ${done === 6 ? '🏆 已全破' : '進度 ' + done + '/6'}
+                  </span>
+                </div>
+                <h3 class="text-lg font-extrabold text-slate-800 group-hover:text-indigoMain transition mb-2">
+                  ${u.icon} ${u.title}
+                  <span class="ml-1 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full align-middle">🧪 含實驗室</span>
+                </h3>
+                <p class="text-xs text-slate-500 mb-1.5"><strong class="text-slate-700">課內核心：</strong>${u.core}</p>
+                <p class="text-xs text-slate-500 mb-1.5"><strong class="text-indigoMain">資優延伸：</strong>${u.extension}</p>
+                <p class="text-xs text-slate-500"><strong class="text-amber-600">解題神技：</strong>${u.techniquesSummary}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigoMain">
+                <span>進入單元學習</span>
+                <span class="group-hover:translate-x-1 transition">→</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.getElementById('mainContent').innerHTML = `
+          <div class="fade-in space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm relative overflow-hidden">
+              <div class="relative z-10">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                  <div>
+                    <span class="text-xs font-bold tracking-wider text-amber-600 bg-amber-100 px-3 py-1 rounded-full">六下資優數學＆國中銜接總部</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-2">全冊學習進度儀表板</h2>
+                  </div>
+                  <button type="button" onclick="window.openResetModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-500 bg-slate-100 hover:bg-rose-50 hover:text-rose-600 transition">🗑️ 重設進度</button>
+                </div>
+                <div class="bg-paper rounded-2xl p-4 border border-slate-200/70">
+                  <div class="flex justify-between items-end mb-2">
+                    <span class="text-sm font-bold text-slate-700">已掌握挑戰題數</span>
+                    <span class="text-xl font-extrabold text-emeraldOk">${total} <span class="text-sm text-slate-400 font-semibold">/ ${TOTAL_QUESTIONS} 題 (${pct}%)</span></span>
+                  </div>
+                  <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-indigoMain to-emeraldOk transition-all duration-500" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${cardsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      // ==========================================
+      // 7. 渲染單一單元頁面（三大分頁）
+      // ==========================================
+      function renderUnit(unitId) {
+        const u = UNITS_DATA.find(function (item) { return item.id === unitId; });
+        if (!u) return;
+        const done = getUnitDoneCount(u.id);
+        const tabs = [
+          { id: 'concepts', label: '🚀 觀念升級站＆實驗室' },
+          { id: 'skills', label: '⚡ 三大解題神技與母題' },
+          { id: 'challenges', label: '🏆 分級思維挑戰題 (' + done + '/6)' }
+        ];
+
+        let tabBody = '';
+        if (state.tab === 'concepts') {
+          tabBody = `
+            <div class="space-y-4 fade-in">
+              ${u.concepts.map(function (c) {
+                return `
+                  <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
+                    <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-3">${c.title}</h3>
+                    ${c.body}
+                  </div>
+                `;
+              }).join('')}
+              ${renderInteractiveLabHTML(u.interactiveId)}
+            </div>
+          `;
+        } else if (state.tab === 'skills') {
+          tabBody = `
+            <div class="space-y-5 fade-in">
+              ${u.skills.map(function (s, idx) {
+                return `
+                  <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
+                    <div class="flex items-center gap-2 mb-2">
+                      <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800">神技 ${idx + 1}</span>
+                      <h3 class="text-lg font-extrabold text-slate-800">${s.name}</h3>
+                    </div>
+                    <div class="bg-indigo-50/70 border-l-4 border-indigoMain px-4 py-2.5 rounded-r-xl text-sm font-bold text-indigo-950 mb-4">
+                      💡 核心口訣：${s.mantra}
+                    </div>
+                    <div class="mb-4">
+                      <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">經典母題</span>
+                      <p class="text-slate-800 font-medium mt-1 leading-relaxed">${s.problem}</p>
+                    </div>
+                    <div class="bg-paper rounded-xl p-3 border border-slate-200/70 mb-4 overflow-x-auto">
+                      ${s.svg}
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                      <button type="button" onclick="window.toggleBox('trap_${u.id}_${idx}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">😅 一般直覺卡關處</button>
+                      <button type="button" onclick="window.toggleBox('sol_${u.id}_${idx}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">✨ 資優巧解步驟</button>
+                    </div>
+                    <div id="trap_${u.id}_${idx}" class="hidden mt-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-sm text-amber-950 fade-in">
+                      <strong>😅 卡關原因：</strong>${s.trap}
+                    </div>
+                    <div id="sol_${u.id}_${idx}" class="hidden mt-3 p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-sm text-emerald-950 leading-relaxed fade-in">
+                      <strong>✨ 資優巧解：</strong><br>${s.solution}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          const levelMeta = {
+            1: { name: '第一關：基礎進階', color: 'bg-sky-100 text-sky-800' },
+            2: { name: '第二關：模型實戰', color: 'bg-indigo-100 text-indigo-800' },
+            3: { name: '第三關：競賽級挑戰', color: 'bg-amber-100 text-amber-800' }
+          };
+          tabBody = `
+            <div class="space-y-4 fade-in">
+              ${u.challenges.map(function (ch, idx) {
+                const key = 'u' + u.id + '_q' + idx;
+                const isDone = !!state.completed[key];
+                const lm = levelMeta[ch.level];
+                return `
+                  <div class="bg-white rounded-2xl p-5 border-2 transition ${isDone ? 'border-emeraldOk/60 bg-emerald-50/10' : 'border-slate-200/80'}">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${lm.color}">${lm.name}</span>
+                        <span class="text-sm font-extrabold text-slate-800">第 ${idx + 1} 題：${ch.title}</span>
+                      </div>
+                      <button type="button" onclick="window.toggleComplete('${key}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+                        isDone ? 'bg-emeraldOk text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-emerald-700'
+                      }">
+                        ${isDone ? '✅ 已學會' : '⬜ 標記已學會'}
+                      </button>
+                    </div>
+                    <p class="text-slate-800 text-sm sm:text-base leading-relaxed mb-4">${ch.q}</p>
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" onclick="window.toggleBox('hint_${key}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">💡 顯示提示</button>
+                      <button type="button" onclick="window.toggleBox('ans_${key}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigoMain border border-indigo-200 hover:bg-indigo-100 transition">📖 查看詳解</button>
+                    </div>
+                    <div id="hint_${key}" class="hidden mt-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs sm:text-sm text-amber-950 fade-in">
+                      <strong>💡 思路提示：</strong>${ch.hint}
+                    </div>
+                    <div id="ans_${key}" class="hidden mt-3 p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200 text-xs sm:text-sm text-slate-800 leading-relaxed fade-in">
+                      <strong>📖 解答與詳解：</strong><br>${ch.ans}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        document.getElementById('mainContent').innerHTML = `
+          <div class="fade-in space-y-5">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-xs">
+              <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigoMain">第 ${u.id} 單元</span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">建議順序：${u.priority}</span>
+                </div>
+                <button type="button" onclick="window.switchView('dashboard')" class="text-xs font-bold text-slate-500 hover:text-indigoMain">← 返回總覽儀表板</button>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mb-2">${u.icon} ${u.title}</h2>
+              <p class="text-sm text-slate-600 leading-relaxed"><strong class="text-indigoMain">學習目標：</strong>${u.goal}</p>
+
+              <!-- 三大分頁按鈕 -->
+              <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-100">
+                ${tabs.map(function (t) {
+                  return `
+                    <button type="button" onclick="window.switchTab('${t.id}')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition ${
+                      state.tab === t.id
+                        ? 'bg-indigoMain text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-600 hover:bg-indigo-50 hover:text-indigoMain'
+                    }">${t.label}</button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            ${tabBody}
+          </div>
+        `;
+
+        if (state.tab === 'concepts' && u.interactiveId) {
+          initInteractiveLab(u.interactiveId);
+        }
+      }
+
+      // ==========================================
+      // 8. 六大互動數學實驗室（全 6 單元專屬）
+      // ==========================================
+      function renderInteractiveLabHTML(labId) {
+        if (labId === 'lab_u1') {
+          return `
+            <div class="bg-gradient-to-br from-indigo-50 to-amber-50/60 rounded-2xl p-5 sm:p-6 border border-indigo-200">
+              <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室 1：裂項相消骨牌演示器</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mb-3">輸入起始分母 a（1~10）、公差 d（1~5）與項數 n（2~20），即時驗證母積子差骨牌對消與約分結果！</p>
+              <div class="grid grid-cols-3 gap-3 mb-4 max-w-md">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">起始分母 a (1~10)</label>
+                  <input id="u1A" type="number" min="1" max="10" value="1" oninput="window.runLabU1()" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white font-bold text-center"/>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">分母公差 d (1~5)</label>
+                  <input id="u1D" type="number" min="1" max="5" value="1" oninput="window.runLabU1()" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white font-bold text-center"/>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">項數 n (2~20)</label>
+                  <input id="u1N" type="number" min="2" max="20" value="6" oninput="window.runLabU1()" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white font-bold text-center"/>
+                </div>
+              </div>
+              <div id="u1Result" class="space-y-3 text-sm"></div>
+            </div>`;
+        }
+        if (labId === 'lab_u2') {
+          return `
+            <div class="bg-gradient-to-br from-indigo-50 to-emerald-50/60 rounded-2xl p-5 sm:p-6 border border-indigo-200">
+              <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室 2：圓柱＆斜切圓柱體積補形模擬器</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mb-3">輸入底面半徑 r、最短高 h₁ 與最長高 h₂（設 h₁＝h₂ 即為直圓柱），即時繪製對拼剖面並演算體積！</p>
+              <div class="grid grid-cols-3 gap-3 mb-4 max-w-md">
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">半徑 r (cm)</label><input id="u2R" type="number" min="1" max="50" value="5" oninput="window.runLabU2()" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white font-bold text-center"/></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">最短高 h₁</label><input id="u2H1" type="number" min="1" max="50" value="6" oninput="window.runLabU2()" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white font-bold text-center"/></div>
+                <div><label class="block text-xs font-bold text-slate-600 mb-1">最長高 h₂</label><input id="u2H2" type="number" min="1" max="50" value="10" oninput="window.runLabU2()" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white font-bold text-center"/></div>
+              </div>
+              <div id="u2Result" class="space-y-3 text-sm"></div>
+            </div>`;
+        }
+        if (labId === 'lab_u3') {
+          return `
+            <div class="bg-gradient-to-br from-indigo-50 to-emerald-50/60 rounded-2xl p-5 sm:p-6 border border-indigo-200">
+              <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室 3：多層次量率對應線段圖模擬器</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mb-3">輸入第一天看全書的分數、第二天看「剩下的」分數與最後剩餘頁數，即時繪製等比例線段圖並反推全書頁數！</p>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                <div class="bg-white/80 p-3 rounded-xl border border-indigo-100">
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">第一天看全書（分子 / 分母）</label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="u3N1" type="number" min="1" max="19" value="1" oninput="window.runLabU3()" class="w-16 px-2 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-center"/>
+                    <span class="font-extrabold text-slate-400">/</span>
+                    <input id="u3D1" type="number" min="2" max="20" value="4" oninput="window.runLabU3()" class="w-16 px-2 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-center"/>
+                  </div>
+                </div>
+                <div class="bg-white/80 p-3 rounded-xl border border-indigo-100">
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">第二天看剩下的（分子 / 分母）</label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="u3N2" type="number" min="1" max="19" value="2" oninput="window.runLabU3()" class="w-16 px-2 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-center"/>
+                    <span class="font-extrabold text-slate-400">/</span>
+                    <input id="u3D2" type="number" min="2" max="20" value="5" oninput="window.runLabU3()" class="w-16 px-2 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-center"/>
+                  </div>
+                </div>
+                <div class="bg-white/80 p-3 rounded-xl border border-indigo-100">
+                  <label class="block text-xs font-bold text-slate-600 mb-1.5">最後剩下頁數</label>
+                  <input id="u3Rem" type="number" min="1" max="5000" value="54" oninput="window.runLabU3()" class="w-full px-3 py-1.5 rounded-lg border border-indigo-200 bg-white font-bold text-center"/>
+                </div>
+              </div>
+              <div id="u3Result" class="space-y-3 text-sm"></div>
+            </div>`;
+        }
+        if (labId === 'lab_u4') {
+          return `
+            <div class="bg-gradient-to-br from-indigo-50 to-amber-50/60 rounded-2xl p-5 sm:p-6 border border-indigo-200 space-y-5">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室 4：維度縮放倍率＆比例尺速換機</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mb-3">拖曳縮放倍率 k（1~10），親眼見證角度、長度、面積、體積的差距！</p>
+                <div class="flex items-center gap-4 mb-3">
+                  <input id="u4Range" type="range" min="1" max="10" value="3" oninput="window.runLabU4()" class="flex-1 accent-indigoMain"/>
+                  <span id="u4Label" class="px-3 py-1 rounded-xl bg-white border border-indigo-200 font-extrabold text-indigoMain">放大 3 倍</span>
+                </div>
+                <div id="u4DimResult" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center"></div>
+              </div>
+              <div class="pt-4 border-t border-indigo-200/70">
+                <p class="text-xs sm:text-sm font-bold text-slate-700 mb-2">🗺️ 地圖比例尺去 0 速換器（1 ： 分母）</p>
+                <div class="flex flex-wrap items-center gap-2 mb-3">
+                  <span class="text-xs font-bold text-slate-600">比例尺 1 :</span>
+                  <input id="u4Scale" type="number" min="100" max="10000000" step="1000" value="250000" oninput="window.runLabU4Map()" class="w-32 px-3 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/>
+                  <span class="text-xs font-bold text-slate-600">圖上</span>
+                  <input id="u4Cm" type="number" min="0.5" max="100" step="0.5" value="12" oninput="window.runLabU4Map()" class="w-20 px-3 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/>
+                  <span class="text-xs font-bold text-slate-600">cm</span>
+                </div>
+                <div id="u4MapResult" class="bg-white rounded-xl p-3.5 border border-indigo-100 text-sm"></div>
+              </div>
+            </div>`;
+        }
+        if (labId === 'lab_u5') {
+          return `
+            <div class="bg-gradient-to-br from-indigo-50 to-sky-50/70 rounded-2xl p-5 sm:p-6 border border-indigo-200 space-y-5">
+              <div>
+                <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室 5：倒扣分雞兔假設法＆環形跑道追及器</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mb-3">輸入測驗題數、加分、倒扣分與總得分，即時演示極端假設法四步驟！</p>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">總題數</label><input id="u5Total" type="number" min="1" max="200" value="25" oninput="window.runLabU5()" class="w-full px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/></div>
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">答對加分</label><input id="u5Add" type="number" min="1" max="20" value="4" oninput="window.runLabU5()" class="w-full px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/></div>
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">答錯倒扣</label><input id="u5Sub" type="number" min="0" max="20" value="2" oninput="window.runLabU5()" class="w-full px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/></div>
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">實際得分</label><input id="u5Score" type="number" value="64" oninput="window.runLabU5()" class="w-full px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/></div>
+                </div>
+                <div id="u5Result" class="bg-white rounded-xl p-3.5 border border-indigo-100 text-sm"></div>
+              </div>
+              <div class="pt-4 border-t border-indigo-200/70">
+                <p class="text-xs sm:text-sm font-bold text-slate-700 mb-2">🏃 環形跑道相遇／追及即時模擬</p>
+                <div class="grid grid-cols-3 gap-2.5 mb-3 max-w-md">
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">跑道長(m)</label><input id="u5Lap" type="number" min="50" max="5000" value="400" oninput="window.runLabU5Track()" class="w-full px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/></div>
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">甲速(m/s)</label><input id="u5V1" type="number" min="1" max="50" value="6" oninput="window.runLabU5Track()" class="w-full px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/></div>
+                  <div><label class="block text-xs font-bold text-slate-600 mb-1">乙速(m/s)</label><input id="u5V2" type="number" min="1" max="50" value="4" oninput="window.runLabU5Track()" class="w-full px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/></div>
+                </div>
+                <div id="u5TrackResult" class="bg-white rounded-xl p-3.5 border border-indigo-100 text-sm"></div>
+              </div>
+            </div>`;
+        }
+        if (labId === 'lab_u6') {
+          return `
+            <div class="bg-gradient-to-br from-indigo-50 to-emerald-50/60 rounded-2xl p-5 sm:p-6 border border-indigo-200">
+              <h3 class="text-base sm:text-lg font-extrabold text-indigoMain mb-1">🧪 互動實驗室 6：圓形圖 1%＝3.6° 即時繪製器</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mb-3">拖曳滑桿調整百分率（1%~99%）並自訂全體總人數，即時繪製扇形並計算圓心角與人數！</p>
+              <div class="flex flex-wrap items-center gap-4 mb-4">
+                <div class="flex-1 min-w-[180px] flex items-center gap-3">
+                  <input id="u6Pct" type="range" min="1" max="99" value="15" oninput="window.runLabU6()" class="flex-1 accent-indigoMain"/>
+                  <span id="u6Label" class="px-3 py-1 rounded-xl bg-white border border-indigo-200 font-extrabold text-indigoMain">15%</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="text-xs font-bold text-slate-600">全體總人數：</label>
+                  <input id="u6Total" type="number" min="10" max="100000" step="10" value="400" oninput="window.runLabU6()" class="w-24 px-2.5 py-1.5 rounded-xl border border-indigo-200 bg-white font-bold text-center"/>
+                </div>
+              </div>
+              <div id="u6Result"></div>
+            </div>`;
+        }
+        return '';
+      }
+
+      function initInteractiveLab(labId) {
+        if (labId === 'lab_u1') window.runLabU1();
+        if (labId === 'lab_u2') window.runLabU2();
+        if (labId === 'lab_u3') window.runLabU3();
+        if (labId === 'lab_u4') { window.runLabU4(); window.runLabU4Map(); }
+        if (labId === 'lab_u5') { window.runLabU5(); window.runLabU5Track(); }
+        if (labId === 'lab_u6') window.runLabU6();
+      }
+
+      // 實驗室 1（單元 1）：裂項相消骨牌演示器
+      window.runLabU1 = function () {
+        const elA = document.getElementById('u1A');
+        const elD = document.getElementById('u1D');
+        const elN = document.getElementById('u1N');
+        const res = document.getElementById('u1Result');
+        if (!elA || !elD || !elN || !res) return;
+
+        const a = safeInt(elA.value, 1, 1, 10);
+        const d = safeInt(elD.value, 1, 1, 5);
+        const n = safeInt(elN.value, 6, 2, 20);
+
+        const origTerms = [];
+        const dominoHtml = [];
+        const showMax = n <= 6 ? n : 3;
+
+        for (let i = 0; i < n; i++) {
+          if (n > 6 && i === showMax) {
+            origTerms.push('<span class="text-slate-400 font-extrabold px-1">…</span>');
+            dominoHtml.push('<span class="text-slate-400 font-extrabold px-1">…</span>');
+            i = n - 2;
+            continue;
+          }
+          const k1 = a + i * d;
+          const k2 = k1 + d;
+          origTerms.push(F(1, k1 + '×' + k2));
+          const leftPart = i === 0
+            ? '<span class="px-1.5 py-0.5 rounded-lg bg-indigo-100 text-indigoMain font-extrabold">' + F(1, k1) + '</span>'
+            : '<span class="text-slate-400 line-through">' + F(1, k1) + '</span>';
+          const rightPart = i === n - 1
+            ? '<span class="px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-extrabold">' + F(1, k2) + '</span>'
+            : '<span class="text-slate-400 line-through">' + F(1, k2) + '</span>';
+          dominoHtml.push('<span class="inline-flex items-center bg-white px-2 py-1 rounded-xl border border-slate-200 text-xs">(' + leftPart + '<span class="mx-1 text-slate-400">−</span>' + rightPart + ')</span>');
+        }
+
+        const endDen = a + n * d;
+        const numRaw = n;
+        const denRaw = a * endDen;
+        const g = gcd(numRaw, denRaw);
+        const ansNum = numRaw / g;
+        const ansDen = denRaw / g;
+        const coefPrefix = d > 1 ? '<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-extrabold mr-1">' + F(1, d) + ' ×</span>' : '';
+
+        res.innerHTML = `
+          <div class="bg-white rounded-xl p-3.5 border border-indigo-100">
+            <div class="text-xs font-bold text-slate-500 mb-1.5">① 原始算式（共 ${n} 項，起始 a＝${a}，公差 d＝${d}）：</div>
+            <div class="flex flex-wrap items-center gap-1.5 leading-loose">${origTerms.join('<span class="text-slate-400 font-bold">＋</span>')}</div>
+          </div>
+          <div class="bg-paper rounded-xl p-3.5 border border-amber-200">
+            <div class="text-xs font-bold text-amber-800 mb-2">② 拆項骨牌對消（${d > 1 ? '公差為 ' + d + '，外面先乘 ' + F(1, d) + ' 還原；' : ''}灰色刪除線全數抵消）：</div>
+            <div class="flex flex-wrap items-center gap-1.5 leading-loose">
+              ${coefPrefix}<span class="font-bold text-slate-500">[</span>
+              ${dominoHtml.join('<span class="text-slate-400 font-bold">＋</span>')}
+              <span class="font-bold text-slate-500">]</span>
+            </div>
+          </div>
+          <div class="bg-emerald-50 rounded-xl p-3.5 border border-emerald-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs sm:text-sm text-emerald-950 font-bold">
+              ③ 留頭留尾計算：${d > 1 ? F(1, d) + ' × ' : ''}(${F(1, a)} − ${F(1, endDen)}) ＝ <span class="text-base text-emeraldOk font-extrabold">${F(ansNum, ansDen)}</span>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-emerald-700 border border-emerald-200">GCD 自動約分</span>
+          </div>`;
+      };
+
+      // 實驗室 2（單元 2）：斜切圓柱模擬器（含動態 SVG 剖面）
+      window.runLabU2 = function () {
+        const elR = document.getElementById('u2R');
+        const elH1 = document.getElementById('u2H1');
+        const elH2 = document.getElementById('u2H2');
+        const res = document.getElementById('u2Result');
+        if (!elR || !elH1 || !elH2 || !res) return;
+
+        const r = safeNum(elR.value, 5, 1, 50);
+        const h1 = safeNum(elH1.value, 6, 1, 50);
+        const h2 = safeNum(elH2.value, 10, 1, 50);
+        const minH = Math.min(h1, h2);
+        const maxH = Math.max(h1, h2);
+        const fullH = +(minH + maxH).toFixed(2);
+        const avgH = +(fullH / 2).toFixed(2);
+        const basePi = +(r * r).toFixed(2);
+        const volPi = +(basePi * avgH).toFixed(2);
+        const vol = +(volPi * 3.14).toFixed(2);
+        const isStraight = minH === maxH;
+        const surf = isStraight ? +(2 * r * r * 3.14 + 2 * r * 3.14 * minH).toFixed(2) : null;
+
+        // 動態 SVG 剖面座標計算
+        const maxBoxH = 84;
+        const scaleH = maxBoxH / fullH;
+        const pxMin = +(minH * scaleH).toFixed(1);
+        const pxMax = +(maxH * scaleH).toFixed(1);
+        const baseY = 104;
+        const topY = +(baseY - maxBoxH).toFixed(1);
+        const yLeft = +(baseY - pxMin).toFixed(1);
+        const yRight = +(baseY - pxMax).toFixed(1);
+
+        const dynamicSvg = `
+          <svg viewBox="0 0 460 125" class="w-full max-w-md mx-auto bg-paper rounded-xl border border-slate-200 p-1">
+            <!-- 原斜切 -->
+            <polygon points="45,${yLeft} 145,${yRight} 145,${baseY} 45,${baseY}" fill="#DBEAFE" stroke="#4F46E5" stroke-width="2"/>
+            <text x="36" y="${((yLeft + baseY) / 2 + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="700" fill="#4F46E5">${minH}</text>
+            <text x="154" y="${((yRight + baseY) / 2 + 4).toFixed(1)}" text-anchor="start" font-size="11.5" font-weight="700" fill="#4F46E5">${maxH}</text>
+            <text x="95" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">原柱體 (V)</text>
+
+            <text x="205" y="68" text-anchor="middle" font-size="18" font-weight="800" fill="#F59E0B">倒扣拼合 →</text>
+
+            <!-- 完整對拼 -->
+            <polygon points="275,${topY} 375,${topY} 375,${yRight} 275,${yLeft}" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5"/>
+            <polygon points="275,${yLeft} 375,${yRight} 375,${baseY} 275,${baseY}" fill="#DBEAFE" stroke="#4F46E5" stroke-width="1.5"/>
+            <rect x="275" y="${topY}" width="100" height="${maxBoxH}" fill="none" stroke="#C2410C" stroke-width="2"/>
+            <line x1="275" y1="${yLeft}" x2="375" y2="${yRight}" stroke="#C2410C" stroke-width="1.6" stroke-dasharray="4,3"/>
+            <text x="385" y="${((topY + baseY) / 2 + 4).toFixed(1)}" text-anchor="start" font-size="12" font-weight="800" fill="#C2410C">總高 ${fullH}</text>
+            <text x="325" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#C2410C">完整圓柱 (2V)</text>
+          </svg>`;
+
+        res.innerHTML = `
+          ${dynamicSvg}
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+            <div class="bg-white p-3 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">底面積</div><div class="text-base font-extrabold text-indigoMain">${basePi}π cm²</div></div>
+            <div class="bg-white p-3 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">對拼總高 (2V)</div><div class="text-base font-extrabold text-amber-600">${fullH} cm</div></div>
+            <div class="bg-white p-3 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">平均高度</div><div class="text-base font-extrabold text-slate-700">${avgH} cm</div></div>
+            <div class="bg-white p-3 rounded-xl border border-emerald-200"><div class="text-xs text-emerald-700">體積 (π≈3.14)</div><div class="text-base font-extrabold text-emeraldOk">${vol} cm³</div></div>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 border border-indigo-100 text-xs sm:text-sm text-slate-700">
+            <strong>演算過程：</strong>底面積 ${r}×${r}×3.14 × 平均高 (${minH}＋${maxH})÷2 ＝ <strong>${volPi}π ≈ ${vol} 立方公分</strong>
+            ${isStraight ? '<br><strong>直圓柱表面積：</strong>兩底面＋側面積 ＝ <strong class="text-indigoMain">' + surf + ' 平方公分</strong>' : '<br><span class="text-amber-700">💡 提示：將 h₁ 與 h₂ 設為相同數值，即可查看直圓柱表面積！</span>'}
+          </div>`;
+      };
+
+      // 實驗室 3（單元 3）：多層次量率對應線段圖模擬器
+      window.runLabU3 = function () {
+        const elN1 = document.getElementById('u3N1');
+        const elD1 = document.getElementById('u3D1');
+        const elN2 = document.getElementById('u3N2');
+        const elD2 = document.getElementById('u3D2');
+        const elRem = document.getElementById('u3Rem');
+        const res = document.getElementById('u3Result');
+        if (!elN1 || !elD1 || !elN2 || !elD2 || !elRem || !res) return;
+
+        const n1 = safeInt(elN1.value, 1, 1, 19);
+        const d1 = safeInt(elD1.value, 4, 2, 20);
+        const n2 = safeInt(elN2.value, 2, 1, 19);
+        const d2 = safeInt(elD2.value, 5, 2, 20);
+        const remPages = safeNum(elRem.value, 54, 1, 5000);
+
+        if (n1 >= d1 || n2 >= d2) {
+          res.innerHTML = '<div class="bg-rose-50 text-rose-700 p-3.5 rounded-xl border border-rose-200 font-bold">⚠️ 請確保兩個分數都是真分數（分子小於分母），才能計算剩餘部分喔！</div>';
+          return;
+        }
+
+        const p1 = n1 / d1;
+        const p2 = ((d1 - n1) * n2) / (d1 * d2);
+        const p3 = ((d1 - n1) * (d2 - n2)) / (d1 * d2);
+
+        const g1 = gcd(n1, d1);
+        const f1N = n1 / g1, f1D = d1 / g1;
+        const g2 = gcd((d1 - n1) * n2, d1 * d2);
+        const f2N = ((d1 - n1) * n2) / g2, f2D = (d1 * d2) / g2;
+        const g3 = gcd((d1 - n1) * (d2 - n2), d1 * d2);
+        const f3N = ((d1 - n1) * (d2 - n2)) / g3, f3D = (d1 * d2) / g3;
+
+        const totNum = remPages * f3D;
+        const totDen = f3N;
+        let totalDisplay = '';
+        if (Number.isInteger(totNum) && totNum % totDen === 0) {
+          totalDisplay = (totNum / totDen) + ' 頁';
+        } else {
+          const dec = +(totNum / totDen).toFixed(2);
+          if (Number.isInteger(totNum)) {
+            const gTot = gcd(totNum, totDen);
+            totalDisplay = dec + ' 頁（精確分數 ' + F(totNum / gTot, totDen / gTot) + '）';
+          } else {
+            totalDisplay = dec + ' 頁';
+          }
+        }
+
+        const W = 500, x0 = 30;
+        const w1 = +(W * p1).toFixed(1);
+        const w2 = +(W * p2).toFixed(1);
+        const w3 = +(W - w1 - w2).toFixed(1);
+
+        const barSvg = `
+          <svg viewBox="0 0 560 96" class="w-full max-w-lg mx-auto bg-paper rounded-xl border border-slate-200 p-1">
+            <text x="280" y="18" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">全書（單位 1）等比例分段線段圖</text>
+            <rect x="${x0}" y="28" width="${w1}" height="34" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/>
+            <rect x="${x0 + w1}" y="28" width="${w2}" height="34" fill="#DBEAFE" stroke="#4F46E5" stroke-width="1.5"/>
+            <rect x="${x0 + w1 + w2}" y="28" width="${w3}" height="34" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+            ${w1 > 46 ? '<text x="' + (x0 + w1 / 2).toFixed(1) + '" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">D1:' + f1N + '/' + f1D + '</text>' : ''}
+            ${w2 > 46 ? '<text x="' + (x0 + w1 + w2 / 2).toFixed(1) + '" y="49" text-anchor="middle" font-size="11" font-weight="700" fill="#4F46E5">D2:' + f2N + '/' + f2D + '</text>' : ''}
+            ${w3 > 52 ? '<text x="' + (x0 + w1 + w2 + w3 / 2).toFixed(1) + '" y="49" text-anchor="middle" font-size="11" font-weight="800" fill="#B45309">剩:' + f3N + '/' + f3D + '</text>' : ''}
+            <text x="${(x0 + w1 / 2).toFixed(1)}" y="80" text-anchor="middle" font-size="10.5" fill="#64748B">${Math.round(p1 * 100)}%</text>
+            <text x="${(x0 + w1 + w2 / 2).toFixed(1)}" y="80" text-anchor="middle" font-size="10.5" fill="#4F46E5">${Math.round(p2 * 100)}%</text>
+            <text x="${(x0 + w1 + w2 + w3 / 2).toFixed(1)}" y="80" text-anchor="middle" font-size="10.5" font-weight="700" fill="#D97706">${remPages}頁 (${Math.round(p3 * 100)}%)</text>
+          </svg>`;
+
+        res.innerHTML = `
+          ${barSvg}
+          <div class="bg-white rounded-xl p-3.5 border border-indigo-100 space-y-1.5 text-xs sm:text-sm text-slate-700">
+            <p>① 第一天看完後，剩下全書的：1 − ${F(f1N, f1D)} ＝ <strong>${F(d1 - n1, d1)}</strong></p>
+            <p>② 第二天看剩下的 ${F(n2, d2)}，佔全書 ${F(f2N, f2D)}；最後剩下全書的：<strong class="text-amber-700">${F(f3N, f3D)}</strong></p>
+            <p class="pt-1 text-base font-extrabold text-emeraldOk">③ 量率對應反推全書：${remPages} ÷ ${F(f3N, f3D)} ＝ ${totalDisplay}</p>
+          </div>`;
+      };
+
+      // 實驗室 4（單元 4）：維度縮放倍率＆比例尺速換
+      window.runLabU4 = function () {
+        const elR = document.getElementById('u4Range');
+        const elLbl = document.getElementById('u4Label');
+        const res = document.getElementById('u4DimResult');
+        if (!elR || !elLbl || !res) return;
+
+        const k = safeInt(elR.value, 3, 1, 10);
+        elLbl.textContent = '放大 ' + k + ' 倍';
+        res.innerHTML = `
+          <div class="bg-white p-3 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">角度變化</div><div class="text-lg font-extrabold text-slate-700">不變 (×1)</div></div>
+          <div class="bg-white p-3 rounded-xl border border-indigo-200"><div class="text-xs text-indigoMain">長度／周長</div><div class="text-lg font-extrabold text-indigoMain">${k} 倍</div></div>
+          <div class="bg-white p-3 rounded-xl border border-amber-200"><div class="text-xs text-amber-700">面積 (k²)</div><div class="text-lg font-extrabold text-amber-600">${k * k} 倍</div></div>
+          <div class="bg-white p-3 rounded-xl border border-emerald-200"><div class="text-xs text-emerald-700">體積 (k³)</div><div class="text-lg font-extrabold text-emeraldOk">${k * k * k} 倍</div></div>
+        `;
+      };
+
+      window.runLabU4Map = function () {
+        const elS = document.getElementById('u4Scale');
+        const elC = document.getElementById('u4Cm');
+        const res = document.getElementById('u4MapResult');
+        if (!elS || !elC || !res) return;
+
+        const scale = safeNum(elS.value, 250000, 1, 100000000);
+        const cm = safeNum(elC.value, 12, 0.1, 1000);
+        const mPerCm = +(scale / 100).toFixed(4);
+        const kmPerCm = +(scale / 100000).toFixed(5);
+        const realM = +(cm * mPerCm).toFixed(2);
+        const realKm = +(cm * kmPerCm).toFixed(3);
+        res.innerHTML = `
+          <p><strong>去 2 個 0（轉公尺）：</strong>圖上 1 cm ＝ 實際 <span class="text-indigoMain font-extrabold">${mPerCm} m</span> → 圖上 ${cm} cm ＝ <strong>${realM} 公尺</strong></p>
+          <p class="mt-1"><strong>去 5 個 0（轉公里）：</strong>圖上 1 cm ＝ 實際 <span class="text-emerald-700 font-extrabold">${kmPerCm} km</span> → 圖上 ${cm} cm ＝ <strong class="text-emeraldOk">${realKm} 公里</strong></p>
+        `;
+      };
+
+      // 實驗室 5（單元 5）：倒扣分雞兔＆環形跑道
+      window.runLabU5 = function () {
+        const elTot = document.getElementById('u5Total');
+        const elAdd = document.getElementById('u5Add');
+        const elSub = document.getElementById('u5Sub');
+        const elSc = document.getElementById('u5Score');
+        const res = document.getElementById('u5Result');
+        if (!elTot || !elAdd || !elSub || !elSc || !res) return;
+
+        const total = safeInt(elTot.value, 25, 1, 200);
+        const add = safeInt(elAdd.value, 4, 1, 20);
+        const sub = safeInt(elSub.value, 2, 0, 20);
+        const score = safeInt(elSc.value, 64, -4000, 4000);
+
+        const maxScore = total * add;
+        const diffTotal = maxScore - score;
+        const stepDiff = add + sub;
+        const wrong = diffTotal / stepDiff;
+        const right = total - wrong;
+        const valid = Number.isInteger(wrong) && wrong >= 0 && right >= 0;
+
+        res.innerHTML = valid ? `
+          <p>① 假設 ${total} 題全對：可得 <strong>${maxScore} 分</strong>（比實際多 ${diffTotal} 分）</p>
+          <p>② 單題差量：${add} ＋ ${sub} ＝ <strong class="text-amber-600">${stepDiff} 分</strong></p>
+          <p class="mt-1 text-base font-extrabold text-emeraldOk">③ 答錯 ${diffTotal} ÷ ${stepDiff} ＝ ${wrong} 題 → ④ 答對 ${right} 題 ✓</p>
+        ` : `<p class="text-rose-600 font-bold">⚠️ 目前輸入的得分（${score} 分）無法得出合理整數題數（總差額 ${diffTotal} 無法被單題差量 ${stepDiff} 整除，或超出滿分 ${maxScore} 分），請調整得分試試！</p>`;
+      };
+
+      window.runLabU5Track = function () {
+        const elL = document.getElementById('u5Lap');
+        const elV1 = document.getElementById('u5V1');
+        const elV2 = document.getElementById('u5V2');
+        const res = document.getElementById('u5TrackResult');
+        if (!elL || !elV1 || !elV2 || !res) return;
+
+        const lap = safeNum(elL.value, 400, 10, 10000);
+        const v1 = safeNum(elV1.value, 6, 0.5, 100);
+        const v2 = safeNum(elV2.value, 4, 0.5, 100);
+        const meetT = +(lap / (v1 + v2)).toFixed(2);
+        const catchT = Math.abs(v1 - v2) < 1e-9 ? '永不追上（兩人同速）' : +(lap / Math.abs(v1 - v2)).toFixed(2) + ' 秒';
+
+        res.innerHTML = `
+          <p><strong>背向第一次相遇（速率和 ${v1}＋${v2}）：</strong>${lap} ÷ ${+(v1 + v2).toFixed(2)} ＝ <strong class="text-indigoMain">${meetT} 秒</strong></p>
+          <p class="mt-1"><strong>同向第一次追上（速率差 |${v1}−${v2}|）：</strong><strong class="text-emeraldOk">${catchT}</strong></p>
+        `;
+      };
+
+      // 實驗室 6（單元 6）：圓形圖即時繪製器
+      window.runLabU6 = function () {
+        const elP = document.getElementById('u6Pct');
+        const elT = document.getElementById('u6Total');
+        const elLbl = document.getElementById('u6Label');
+        const res = document.getElementById('u6Result');
+        if (!elP || !elT || !elLbl || !res) return;
+
+        const pct = safeInt(elP.value, 15, 1, 99);
+        const totalPop = safeInt(elT.value, 400, 1, 1000000);
+        elLbl.textContent = pct + '%';
+
+        const deg = +(pct * 3.6).toFixed(1);
+        const rad = (deg - 90) * Math.PI / 180;
+        const x = (60 + 48 * Math.cos(rad)).toFixed(2);
+        const y = (60 + 48 * Math.sin(rad)).toFixed(2);
+        const largeArc = deg > 180 ? 1 : 0;
+        const count = +(totalPop * pct / 100).toFixed(1);
+
+        res.innerHTML = `
+          <div class="flex flex-wrap items-center gap-5 bg-white p-4 rounded-xl border border-slate-200">
+            <svg viewBox="0 0 120 120" class="w-28 h-28 shrink-0">
+              <circle cx="60" cy="60" r="48" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+              <path d="M60,60 L60,12 A48,48 0 ${largeArc},1 ${x},${y} Z" fill="#4F46E5" fill-opacity="0.85" stroke="#312E81" stroke-width="1.5"/>
+              <circle cx="60" cy="60" r="3" fill="#FFF"/>
+            </svg>
+            <div class="space-y-1.5 text-sm">
+              <p>百分率佔比：<strong class="text-indigoMain">${pct}%</strong></p>
+              <p>圓心角換算：${pct} × 3.6° ＝ <strong class="text-amber-600 text-base">${deg}°</strong></p>
+              <p>當全體為 <strong>${totalPop}</strong> 人時：對應數量 ＝ <strong class="text-emeraldOk">${count} 人</strong></p>
+            </div>
+          </div>`;
+      };
+
+      // ==========================================
+      // 9. 全域互動事件處理（皆掛載於 window）
+      // ==========================================
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      const resetModal = document.getElementById('resetModal');
+
+      function openMobileSidebar() {
+        if (sidebar) sidebar.classList.remove('-translate-x-full');
+        if (overlay) overlay.classList.remove('hidden');
+      }
+      function closeMobileSidebar() {
+        if (sidebar) sidebar.classList.add('-translate-x-full');
+        if (overlay) overlay.classList.add('hidden');
+      }
+
+      window.switchView = function (view) {
+        state.view = view;
+        state.tab = 'concepts';
+        closeMobileSidebar();
+        renderSidebar();
+        if (view === 'dashboard') renderDashboard();
+        else renderUnit(view);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      window.switchTab = function (tabId) {
+        state.tab = tabId;
+        renderUnit(state.view);
+      };
+
+      window.toggleBox = function (id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden');
+      };
+
+      window.toggleComplete = function (key) {
+        state.completed[key] = !state.completed[key];
+        if (!state.completed[key]) delete state.completed[key];
+        saveProgress();
+        renderSidebar();
+        renderUnit(state.view);
+        showToast(state.completed[key] ? '🎉 太棒了！已標記學會並儲存進度' : '已取消標記');
+      };
+
+      window.openResetModal = function () {
+        if (!resetModal) return;
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      };
+
+      window.closeResetModal = function () {
+        if (!resetModal) return;
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      };
+
+      // 綁定靜態按鈕事件
+      document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      overlay.addEventListener('click', closeMobileSidebar);
+      document.getElementById('cancelResetBtn').addEventListener('click', window.closeResetModal);
+      document.getElementById('confirmResetBtn').addEventListener('click', function () {
+        state.completed = {};
+        saveProgress();
+        window.closeResetModal();
+        renderSidebar();
+        renderDashboard();
+        showToast('已重設所有學習進度');
+      });
+
+      // 啟動應用
+      window.addEventListener('DOMContentLoaded', function () {
+        renderSidebar();
+        renderDashboard();
+      });
+    })();
+  </script>
+</body>
+</html>
